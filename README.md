@@ -1,4 +1,4 @@
-[![Build](https://github.com/jpfleury/guid/actions/workflows/build.yml/badge.svg)](https://github.com/jpfleury/guid/actions)
+[![Build](https://github.com/jpfleury/guid/actions/workflows/build.yml/badge.svg)](https://github.com/jpfleury/guid/releases)
 
 ## About
 
