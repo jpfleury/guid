@@ -148,6 +148,7 @@ private:
 	bool readGeneral(QStringList& args);
 	void setSysTrayAction(QString actionId, bool valueToSet);
 	void updateFooterContent(QGroupBox* footer, QString newEntry);
+	void updateLoadingIndicatorContent(QDialog* dlg, QString filePath, bool waitIfEmpty = false);
 	void updateOkButton(QDialog* dlg, QWidget* tab);
 	void updateFooterContentFromFile(QGroupBox* footer, QString filePath, bool waitIfEmpty = false);
 
@@ -186,6 +187,7 @@ private slots:
 	void updateCombo(QString filePath);
 	void updateFooter(QString filePath);
 	void updateList(QString filePath);
+	void updateLoadingIndicator(QString filePath);
 	void updateQRCode(QString filePath);
 	void updateText(QString filePath);
 	void updateTextInfo(QString filePath);

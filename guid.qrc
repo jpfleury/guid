@@ -13,6 +13,7 @@
 	<file alias="10">assets/10.png</file>
 	<file alias="error">assets/error.png</file>
 	<file alias="info">assets/info.png</file>
+	<file alias="loading-indicator">assets/loading-indicator.gif</file>
 	<file alias="locked">assets/locked.png</file>
 	<file alias="question-mark">assets/question-mark.png</file>
 	<file alias="warning">assets/warning.png</file>

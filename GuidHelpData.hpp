@@ -1044,6 +1044,15 @@ Help("--no-cancel",
      QObject::tr("Hide Cancel button")) <<
 Help("", "") <<
 
+// Loading indicator
+Help("--loading-indicator=\"Path to file\"",
+     QObject::tr(R"HEREDOC(Add a loading indicator near dialog buttons.
+The file specified is monitored. If its content is "true", the loading indicator is
+displayed, otherwise it's hidden. The text displayed near the indicator can be set by
+adding it after the character ":". Example of file content:
+true:Please wait...)HEREDOC")) <<
+Help("", "") <<
+
 // Footer
 Help("--footer-name=\"Footer name\"",
      QObject::tr("Name of the footer fieldset")) <<

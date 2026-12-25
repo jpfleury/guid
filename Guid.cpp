@@ -49,6 +49,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMetaEnum>
+#include <QMovie>
 #include <QProcess>
 #include <QProgressDialog>
 #include <QPropertyAnimation>
@@ -2270,6 +2271,17 @@ void Guid::updateList(QString filePath) {
 	}
 }
 
+void Guid::updateLoadingIndicator(QString filePath) {
+	bool pathExists = pathTester(filePath);
+	if (!pathExists)
+		return;
+	QFileSystemWatcher* watcher = static_cast<QFileSystemWatcher*>(sender());
+	watcher->addPath(filePath);
+
+	if (m_dialog)
+		updateLoadingIndicatorContent(m_dialog, filePath, true);
+}
+
 void Guid::updateQRCode(QString filePath) {
 	bool pathExists = pathTester(filePath);
 	if (!pathExists)
@@ -2553,6 +2565,31 @@ void Guid::setSysTrayAction(QString actionId, bool valueToSet) {
 			}
 		}
 	}
+}
+
+void Guid::updateLoadingIndicatorContent(QDialog* dlg, QString filePath, bool waitIfEmpty) {
+	QLabel* loadingIndicator = dlg->findChild<QLabel*>("dialogLoadingIndicator");
+	QLabel* loadingIndicatorText = dlg->findChild<QLabel*>("dialogLoadingIndicatorText");
+	if (!loadingIndicator || !loadingIndicatorText)
+		return;
+
+	QString content = getFileContent(filePath, waitIfEmpty).trimmed();
+	bool isLoading = content.section(':', 0, 0) == "true";
+
+	if (isLoading) {
+		if (!loadingIndicator->movie()) {
+			QMovie* movie = new QMovie(":/loading-indicator", QByteArray(), loadingIndicator);
+			movie->setScaledSize(QSize(32, 32));
+			loadingIndicator->setMovie(movie);
+		}
+		loadingIndicator->movie()->start();
+		loadingIndicatorText->setText(content.contains(':') ? content.section(':', 1) : tr("Waiting..."));
+	} else if (loadingIndicator->movie()) {
+		loadingIndicator->movie()->stop();
+	}
+
+	loadingIndicator->setVisible(isLoading);
+	loadingIndicatorText->setVisible(isLoading);
 }
 
 void Guid::updateOkButton(QDialog* dlg, QWidget* tab) {
@@ -2975,6 +3012,10 @@ char Guid::showForms(const QStringList& args) {
 	QWidget* statusBar = NULL;
 	QFormLayout* statusBarLayout = NULL;
 	bool addingToStatusBar = false;
+
+	// 8. Loading indicator (added near dialog buttons)
+
+	QFileSystemWatcher* loadingIndicatorWatcher = NULL;
 
 	/**************************************
      * Container: Group
@@ -4960,6 +5001,16 @@ char Guid::showForms(const QStringList& args) {
 			}
 		}
 
+		// --loading-indicator
+		else if (args.at(i) == "--loading-indicator") {
+			next_arg = NEXT_ARG;
+			if (QFile::exists(next_arg) && !loadingIndicatorWatcher) {
+				loadingIndicatorWatcher = new QFileSystemWatcher(dlg);
+				loadingIndicatorWatcher->addPath(next_arg);
+				connect(loadingIndicatorWatcher, SIGNAL(fileChanged(QString)), this, SLOT(updateLoadingIndicator(QString)), Qt::UniqueConnection);
+			}
+		}
+
 		// --no-cancel
 		else if (args.at(i) == "--no-cancel") {
 			noCancelButton = true;
@@ -5078,6 +5129,29 @@ char Guid::showForms(const QStringList& args) {
 
 	FINISH_DIALOG(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	btns->setContentsMargins(wPadding, 0, wPadding, wPadding);
+
+	if (loadingIndicatorWatcher) {
+		tll->removeWidget(btns);
+		btns->setContentsMargins(0, 0, 0, 0);
+
+		QLabel* loadingIndicator = new QLabel(dlg);
+		loadingIndicator->setObjectName("dialogLoadingIndicator");
+		loadingIndicator->setVisible(false);
+		QLabel* loadingIndicatorText = new QLabel(dlg);
+		loadingIndicatorText->setObjectName("dialogLoadingIndicatorText");
+		loadingIndicatorText->setVisible(false);
+
+		QHBoxLayout* btnsLayout = new QHBoxLayout();
+		btnsLayout->setContentsMargins(wPadding, 0, wPadding, wPadding);
+		btnsLayout->setSpacing(wSpacing);
+		btnsLayout->addWidget(loadingIndicator);
+		btnsLayout->addWidget(loadingIndicatorText);
+		btnsLayout->addStretch();
+		btnsLayout->addWidget(btns);
+		tll->addLayout(btnsLayout);
+
+		updateLoadingIndicatorContent(dlg, loadingIndicatorWatcher->files().at(0));
+	}
 
 	if (statusBar)
 		tll->addWidget(statusBar);
