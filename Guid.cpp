@@ -78,6 +78,8 @@
 #include <QTreeWidgetItem>
 #include <QtMath>
 
+#include <algorithm>
+
 #if QT_VERSION >= 0x050000
 // this is to hack access to the --title parameter in Qt5
 #include <QWindow>
@@ -1145,6 +1147,40 @@ static int getDialogLength(QString length, int screenLength, bool* ok) {
 		return length.toUInt(ok);
 	length.chop(1);
 	return qRound(length.toUInt(ok) * screenLength / 100.0);
+}
+
+// Combo boxes are as wide as their longest value. If it makes the dialog wider than "maxWidth",
+// reduce them, starting with the widest one.
+static void reduceComboBoxes(QDialog* dialog, int maxWidth, bool onlyAutoWidth) {
+	QList<QComboBox*> combos;
+	foreach (QComboBox* combo, dialog->findChildren<QComboBox*>()) {
+		bool hasWidthInPixels = combo->minimumWidth() > 0 && combo->minimumWidth() == combo->maximumWidth();
+		if (!hasWidthInPixels && (!onlyAutoWidth || combo->property("guid_combo_auto_width").toBool()))
+			combos << combo;
+	}
+	std::sort(combos.begin(), combos.end(), [](QComboBox* a, QComboBox* b) {
+		return a->sizeHint().width() > b->sizeHint().width();
+	});
+
+	foreach (QComboBox* combo, combos) {
+		if (dialog->layout()->totalMinimumSize().width() <= maxWidth)
+			break;
+		combo->setMinimumWidth(combo->fontMetrics().averageCharWidth() * 12);
+		if (combo->property("guid_combo_auto_width").toBool())
+			combo->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+
+		// The list can be wider than the combo box to display whole values.
+		combo->view()->setMinimumWidth(qMin(combo->sizeHint().width(), getScreenSize().width() * 9 / 10));
+
+		// Update the size of all containers (tabs, groups, columns...).
+		for (QWidget* container = combo->parentWidget(); container; container = container->parentWidget()) {
+			if (container->layout()) {
+				container->layout()->invalidate();
+				container->layout()->activate();
+			}
+			container->updateGeometry();
+		}
+	}
 }
 
 static QString getWidgetSettingQString(QString setting) {
@@ -4661,6 +4697,7 @@ char Guid::showForms(const QStringList& args) {
 				if (next_arg == "auto") {
 					lastCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
 					lastCombo->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+					lastCombo->setProperty("guid_combo_auto_width", true);
 				} else {
 					lastCombo->setFixedWidth(next_arg.toInt());
 				}
@@ -5648,6 +5685,12 @@ char Guid::showForms(const QStringList& args) {
 
 		sysTrayIcon->show();
 	}
+
+	int screenWidth = getScreenSize().width();
+	if (m_size.width() > 0)
+		reduceComboBoxes(dlg, m_size.width(), true);
+	if (screenWidth > 0)
+		reduceComboBoxes(dlg, screenWidth, false);
 
 	if (scrollArea) {
 		QSize maxSize = getScreenSize();
