@@ -2209,10 +2209,14 @@ void Guid::toggleItems(QTreeWidgetItem* item, int column) {
 }
 
 void Guid::updateCombo(QString filePath) {
-	if (!QFile::exists(filePath))
+	// See the comment in "updateList()".
+	bool pathExists = pathTester(filePath);
+	if (!pathExists)
 		return;
+	QFileSystemWatcher* watcher = static_cast<QFileSystemWatcher*>(sender());
+	watcher->addPath(filePath);
 
-	foreach (QComboBox* combo, sender()->parent()->findChildren<QComboBox*>()) {
+	foreach (QComboBox* combo, watcher->parent()->findChildren<QComboBox*>()) {
 		if (combo->property("guid_monitor_file").toBool() && combo->property("guid_file_path").toString() == filePath) {
 			combo->clear();
 			GList list = listValuesFromFile(filePath, true);
@@ -4565,7 +4569,7 @@ char Guid::showForms(const QStringList& args) {
 
 				lastCombo->setProperty("guid_file_sep", lastComboGList.fileSep);
 				lastCombo->setProperty("guid_file_path", lastComboGList.filePath);
-				lastCombo->setProperty("guid_monitor_file", lastComboGList.monitorFile);
+				lastCombo->setProperty("guid_monitor_file", ws.monitorFile);
 
 				if (QFile::exists(lastComboGList.filePath)) {
 					comboWatcher->addPath(lastComboGList.filePath);
