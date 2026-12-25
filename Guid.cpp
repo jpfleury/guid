@@ -234,6 +234,10 @@
 			ws.hideLabel = getWidgetSettingBool(setting);             \
 		else if (setting.startsWith("image="))                        \
 			ws.image = getWidgetSettingQString(setting);              \
+		else if (setting.startsWith("imageHeight="))                  \
+			ws.imageHeight = getWidgetSettingInt(setting);            \
+		else if (setting.startsWith("imageWidth="))                   \
+			ws.imageWidth = getWidgetSettingInt(setting);             \
 		else if (setting.startsWith("keepOpen="))                     \
 			ws.keepOpen = getWidgetSettingBool(setting);              \
 		else if (setting.startsWith("mark="))                         \
@@ -3584,10 +3588,16 @@ char Guid::showForms(const QStringList& args) {
 
 			QString lastTextContent = next_arg;
 			if (ws.image.startsWith(":/") || QFile::exists(ws.image)) {
+				QString lastTextImageSize = "";
+				if (ws.imageHeight > 0)
+					lastTextImageSize += QString(" height=\"%1\"").arg(ws.imageHeight);
+				if (ws.imageWidth > 0)
+					lastTextImageSize += QString(" width=\"%1\"").arg(ws.imageWidth);
+
 				lastTextContent = "<table><tr>"
 				                  "<td><img src=\""
-				    + ws.image + "\" /></td>"
-				                 "<td style=\"padding-left: 5px; vertical-align: middle;\">"
+				    + ws.image + "\"" + lastTextImageSize + " /></td>"
+				                                            "<td style=\"padding-left: 5px; vertical-align: middle;\">"
 				    + next_arg + "</td>"
 				                 "</tr></table>";
 			}

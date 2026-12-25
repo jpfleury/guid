@@ -69,6 +69,8 @@ struct WidgetSettings {
 	QString foregroundColor = "";
 	bool hideLabel = false;
 	QString image = "";
+	int imageHeight = 0;
+	int imageWidth = 0;
 	bool keepOpen = false;
 	bool mark = false;
 	int monitorCol = 0;

@@ -807,6 +807,7 @@ Help("", "") <<
 
 // --add-text
 Help(R"HEREDOC(--add-text="[addLabel=Text label@][defMarkerVal1=Value@][image=Path to image@]
+    [imageHeight=Height@][imageWidth=Width@]
     [monitorMarkerFile1=Path to file@][monitorVarName1=Variable name@]Text")HEREDOC",
      QObject::tr(R"HEREDOC(Add text without field.
 Note that this widget is not a user input field, so it doesn't appear in the console
@@ -814,6 +815,10 @@ Note that this widget is not a user input field, so it doesn't appear in the con
 To add an image to the left, add the variable "image=Path to the image". Example:
 guid --forms \
  --add-text="image=/path/to/image.png@Text displayed"
+The image size can be set with the variables "imageHeight=Height" and "imageWidth=Width".
+If only one is specified, proportions are kept. Example:
+guid --forms \
+ --add-text="image=/path/to/image.png@imageHeight=64@Text displayed"
 Default resources shipped with guid can be used. To do so, start the image path
 with ":/" followed by the resource name. For example, to use a "warning" icon:
 guid --forms \
