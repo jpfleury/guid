@@ -2620,8 +2620,13 @@ QString Guid::printForms() {
 			values << entry->text();
 	}
 	foreach (QTextEdit* textEntry, dialog->findChildren<QTextEdit*>()) {
-		if (!textEntry->isReadOnly())
-			values << textEntry->toPlainText();
+		if (!textEntry->isReadOnly()) {
+			QString value = textEntry->toPlainText();
+			QString nsep = textEntry->property("guid_text_info_nsep").toString();
+			if (!nsep.isEmpty())
+				value.replace("\n", nsep);
+			values << value;
+		}
 	}
 	foreach (QComboBox* combo, dialog->findChildren<QComboBox*>())
 		values << combo->currentText();
