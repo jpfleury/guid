@@ -1058,6 +1058,15 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Hide the widget but retain its size in the dialog.
 	Useful mainly for positioning other widgets.
 ---------------------------------------------
+--scroll
+	Display a scroll bar for the whole form when it's too long.
+	The dialog is as tall as its content, up to the height set with "--height" or, by default, up
+	to the screen height. The dialog text, the top menu, the header, the footer, the buttons and the
+	status bar always stay visible. Example:
+		guid --forms --scroll --height=80% \
+			--add-entry="Entry 1" \
+			--add-entry="Entry 2"
+---------------------------------------------
 --win-min-button
 	Add a "Minimize" button to the dialog window
 --win-max-button

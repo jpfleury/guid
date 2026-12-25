@@ -42,6 +42,7 @@ struct FormsSettings {
 	bool hasLabel = false;
 	bool hasTopMenu = false;
 	bool hasHeader = false;
+	bool scroll = false;
 };
 
 struct WidgetSettings {

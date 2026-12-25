@@ -1024,6 +1024,17 @@ Help("--hide",
 Useful mainly for positioning other widgets.)HEREDOC")) <<
 Help("", "") <<
 
+// Scroll bar
+Help("--scroll",
+     QObject::tr(R"HEREDOC(Display a scroll bar for the whole form when it's too long.
+The dialog is as tall as its content, up to the height set with "--height" or, by default, up
+to the screen height. The dialog text, the top menu, the header, the footer, the buttons and the
+status bar always stay visible. Example:
+guid --forms --scroll --height=80% \
+     --add-entry="Entry 1" \
+     --add-entry="Entry 2")HEREDOC")) <<
+Help("", "") <<
+
 // Window buttons
 Help("--win-min-button",
      QObject::tr("Add a \"Minimize\" button to the dialog window")) <<

@@ -36,6 +36,7 @@ From script to full UI, here's a glimpse of what **guid** can create with minima
 
 - Menus (multi-level, with command execution and return codes)
 - Groups (fieldsets), headers, status bars, tabs, and multi-column layouts
+- Scroll bar for long forms
 - Horizontal and vertical spacers, alignment control
 - Horizontal rules
 

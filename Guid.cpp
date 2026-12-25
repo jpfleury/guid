@@ -21,6 +21,7 @@
 #include "GuidHelpData.hpp"
 #include "qrcodegen/qrcodegen.hpp"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QBoxLayout>
 #include <QCalendarWidget>
@@ -58,6 +59,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScreen>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QSettings>
 #include <QSlider>
@@ -536,6 +538,70 @@ InputGuard* InputGuard::s_instance = NULL;
 #endif
 
 // End of "class InputGuard"
+
+/******************************************************************************
+ * class FormScrollArea
+ ******************************************************************************/
+
+class FormScrollArea : public QScrollArea {
+public:
+	FormScrollArea(QFormLayout* formLayout, QWidget* parent)
+	    : QScrollArea(parent) {
+		QWidget* content = new QWidget();
+		QVBoxLayout* contentLayout = new QVBoxLayout(content);
+		contentLayout->setContentsMargins(0, 0, 0, 0);
+		contentLayout->addLayout(formLayout);
+		contentLayout->addStretch();
+
+		setFocusPolicy(Qt::NoFocus);
+		setFrameShape(QFrame::NoFrame);
+		setWidget(content);
+		setWidgetResizable(true);
+		content->setAutoFillBackground(false);
+		viewport()->setAutoFillBackground(false);
+
+		// The mouse wheel must scroll the form without changing the values under the pointer.
+		foreach (QWidget* w, content->findChildren<QWidget*>()) {
+			if (qobject_cast<QComboBox*>(w) || qobject_cast<QAbstractSpinBox*>(w) || qobject_cast<QAbstractSlider*>(w) || qobject_cast<QTabBar*>(w)) {
+				if (!qobject_cast<QScrollBar*>(w)) {
+					w->installEventFilter(this);
+					if (w->focusPolicy() == Qt::WheelFocus)
+						w->setFocusPolicy(Qt::StrongFocus);
+				}
+			} else if (qobject_cast<QCalendarWidget*>(w)) {
+				foreach (QAbstractItemView* view, w->findChildren<QAbstractItemView*>())
+					view->viewport()->installEventFilter(this);
+			}
+		}
+	}
+
+	int contentHeight(int width) const {
+		int height = widget()->sizeHint().height();
+		return widget()->hasHeightForWidth() ? qMax(height, widget()->heightForWidth(width)) : height;
+	}
+
+	QSize sizeHint() const {
+		return widget()->sizeHint().expandedTo(minimumSizeHint());
+	}
+
+	QSize minimumSizeHint() const {
+		QSize size = widget()->minimumSizeHint();
+		size.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+		size.setHeight(qMin(size.height(), 100));
+		return size;
+	}
+
+protected:
+	bool eventFilter(QObject* o, QEvent* e) {
+		if (e->type() == QEvent::Wheel && o != widget() && !qobject_cast<QScrollBar*>(o)) {
+			e->ignore();
+			return true;
+		}
+		return QScrollArea::eventFilter(o, e);
+	}
+};
+
+// End of "class FormScrollArea"
 
 /******************************************************************************
  * class LeftTabBarStyle
@@ -2612,9 +2678,7 @@ void Guid::notifyWhenReady() {
 QString Guid::printForms() {
 	QOUT_ERR
 	QOUT QFileDialog* dialog = static_cast<QFileDialog*>(m_dialog);
-	QList<QFormLayout*> layouts = dialog->findChildren<QFormLayout*>();
-	// We skip the first layout used for the top menu.
-	QFormLayout* fl = layouts.at(1);
+	QFormLayout* fl = dialog->findChild<QFormLayout*>("dialogFormLayout");
 	QStringList resultList;
 	ValuePair resultPair;
 	QString dateFormat = dialog->property("guid_date_format").toString();
@@ -3193,6 +3257,7 @@ char Guid::showForms(const QStringList& args) {
 	// 4. Form layout
 
 	QFormLayout* fl = new QFormLayout();
+	fl->setObjectName("dialogFormLayout");
 	fl->setContentsMargins(wPadding, wPadding, wPadding, wPadding);
 	fl->setHorizontalSpacing(wMargin);
 	fl->setVerticalSpacing(wSpacing);
@@ -5262,6 +5327,11 @@ char Guid::showForms(const QStringList& args) {
 			noCancelButton = true;
 		}
 
+		// --scroll
+		else if (args.at(i) == "--scroll") {
+			formsSettings.scroll = true;
+		}
+
 		// --close-to-systray
 		else if (args.at(i) == "--close-to-systray") {
 			m_closeToSysTray = true;
@@ -5392,6 +5462,17 @@ char Guid::showForms(const QStringList& args) {
 		formLabel->setContentsMargins(wPadding, wPadding, wPadding, wSpacing);
 	}
 
+	// Done before adding dialog buttons to keep them at the end of the tab order.
+	FormScrollArea* scrollArea = nullptr;
+	if (formsSettings.scroll) {
+		int formIndex = tll->indexOf(fl);
+		tll->removeItem(fl);
+		fl->setContentsMargins(wPadding, wPadding, wPadding, 0);
+		scrollArea = new FormScrollArea(fl, dlg);
+		tll->insertWidget(formIndex, scrollArea, 1);
+		tll->insertSpacing(formIndex + 1, wPadding);
+	}
+
 	FINISH_DIALOG(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	btns->setContentsMargins(wPadding, 0, wPadding, wPadding);
 
@@ -5471,6 +5552,20 @@ char Guid::showForms(const QStringList& args) {
 		    this, SLOT(showSysTrayMenu(QSystemTrayIcon::ActivationReason)));
 
 		sysTrayIcon->show();
+	}
+
+	if (scrollArea) {
+		QSize maxSize = getScreenSize();
+		maxSize.rheight() -= dlg->style()->pixelMetric(QStyle::PM_TitleBarHeight);
+		if (m_size.height() > 0)
+			maxSize.setHeight(m_size.height());
+
+		// The width is set first because the height of wrapped texts depends on it.
+		int width = m_size.width() > 0 ? m_size.width() : qMin(tll->totalSizeHint().width(), maxSize.width());
+		width = qMax(width, tll->totalMinimumSize().width());
+		int height = tll->hasHeightForWidth() ? tll->totalHeightForWidth(width) : tll->totalSizeHint().height();
+		height += scrollArea->contentHeight(width) - scrollArea->sizeHint().height();
+		m_size = QSize(width, qMin(height, maxSize.height()));
 	}
 
 	SHOW_DIALOG
