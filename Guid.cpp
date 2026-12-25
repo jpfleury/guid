@@ -3437,6 +3437,11 @@ char Guid::showForms(const QStringList& args) {
 						if (menuItemName.isEmpty())
 							continue;
 
+						if (menuItemName == "guidAddSeparator") {
+							menuItem->addSeparator();
+							continue;
+						}
+
 						if (!ok)
 							menuItemExitCode = -1;
 

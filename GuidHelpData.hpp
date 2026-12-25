@@ -655,7 +655,8 @@ The menu item name is mandatory. Other settings have these default values:
 1              2  3  4 5
 Menu item name;-1;"";0;""
 Allowed values are as follows:
-  1) Menu item name: Any string not containing the character ";".
+  1) Menu item name: Any string not containing the character ";". If the name of a
+ second level menu item is "guidAddSeparator", a separator will be added instead.
   2) Exit code: Integer. If the value is < 0, the dialog will not be closed after
  a click on the menu item. If the value is >=0 and <= 255, the dialog will be
  closed with the exit code sent by the command "exit()".
