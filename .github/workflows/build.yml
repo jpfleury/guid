@@ -79,7 +79,7 @@ jobs:
           
           guid_version=$("$guid_bin" --version)
           
-          [[ $guid_version == "guid version "* ]] || { echo "Failed to run guid properly: $guid_version"; exit 1; }
+          [[ $guid_version == "guid version "?* ]] || { echo "Failed to run guid properly: $guid_version"; exit 1; }
 
       - name: Generate documentation
         run: |
@@ -137,7 +137,7 @@ jobs:
           
           guid_version=$("$guid_bin" --version)
           
-          [[ $guid_version == "guid version "* ]] || { echo "Failed to run guid properly: $guid_version"; exit 1; }
+          [[ $guid_version == "guid version "?* ]] || { echo "Failed to run guid properly: $guid_version"; exit 1; }
 
       - name: Generate documentation
         run: |
@@ -215,7 +215,7 @@ jobs:
 
           $guid_version = (& .\release\guid.exe --version)
 
-          if ($guid_version -notmatch '^guid version ') {
+          if ($guid_version -notmatch '^guid version \S') {
             Write-Error "Failed to run guid properly:`n$guid_version"
             exit 1
           }
