@@ -5076,6 +5076,25 @@ char Guid::showForms(const QStringList& args) {
 			footer->setTitle(next_arg);
 		}
 
+		// --footer-font-family
+		else if (args.at(i) == "--footer-font-family") {
+			next_arg = NEXT_ARG;
+			QFont footerFont = footer->font();
+			footerFont.setFamily(next_arg);
+			footer->setFont(footerFont);
+		}
+
+		// --footer-font-size
+		else if (args.at(i) == "--footer-font-size") {
+			next_arg = NEXT_ARG;
+			double fontSize = next_arg.toDouble(&ok);
+			if (ok && fontSize > 0) {
+				QFont footerFont = footer->font();
+				footerFont.setPointSizeF(fontSize);
+				footer->setFont(footerFont);
+			}
+		}
+
 		// --footer-entries
 		else if (args.at(i) == "--footer-entries") {
 			next_arg = NEXT_ARG;

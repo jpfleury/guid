@@ -1068,6 +1068,10 @@ Help("", "") <<
 // Footer
 Help("--footer-name=\"Footer name\"",
      QObject::tr("Name of the footer fieldset")) <<
+Help("--footer-font-family=FAMILY",
+     QObject::tr("Set the footer font family")) <<
+Help("--footer-font-size=SIZE",
+     QObject::tr("Set the footer font size")) <<
 Help("--footer-entries=\"Number of entries\"",
      QObject::tr(R"HEREDOC(Number of entries to display in the footer (most recent entries are always displayed first).
 Default is 3.)HEREDOC")) <<
