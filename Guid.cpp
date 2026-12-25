@@ -1453,7 +1453,11 @@ Guid::Guid(int& argc, char** argv)
 		QAction* shortAccept = new QAction(m_dialog);
 		m_dialog->addAction(shortAccept);
 		shortAccept->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_Return));
-		connect(shortAccept, SIGNAL(triggered()), m_dialog, SLOT(accept()));
+		QDialogButtonBox* btns = m_type == Forms ? m_dialog->findChild<QDialogButtonBox*>() : NULL;
+		if (btns && btns->button(QDialogButtonBox::Ok))
+			connect(shortAccept, SIGNAL(triggered()), btns->button(QDialogButtonBox::Ok), SLOT(click()));
+		else
+			connect(shortAccept, SIGNAL(triggered()), m_dialog, SLOT(accept()));
 
 		// workaround for #21 - since QWidget is now merely bitrot, QDialog closes,
 		// but does not reject on the escape key (unlike announced in the specific section of the API)
