@@ -94,6 +94,8 @@ struct WidgetSettings {
 	int size = 0;
 	bool stop = false;
 	int stretchColumn = 0;
+	bool tabsToLeft = false;
+	int tabsToLeftVMargin = 10;
 	bool valuesToFooter = false;
 	bool verboseTabBar = false;
 };

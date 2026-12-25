@@ -51,6 +51,7 @@
 #include <QProcess>
 #include <QProgressDialog>
 #include <QPropertyAnimation>
+#include <QProxyStyle>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScreen>
@@ -280,6 +281,10 @@
 			ws.stop = getWidgetSettingBool(setting);                  \
 		else if (setting.startsWith("stretchColumn="))                \
 			ws.stretchColumn = getWidgetSettingInt(setting);          \
+		else if (setting.startsWith("tabsToLeft="))                   \
+			ws.tabsToLeft = getWidgetSettingBool(setting);            \
+		else if (setting.startsWith("tabsToLeftVMargin="))            \
+			ws.tabsToLeftVMargin = getWidgetSettingInt(setting);      \
 		else if (setting.startsWith("valuesToFooter="))               \
 			ws.valuesToFooter = getWidgetSettingBool(setting);        \
 		else if (setting.startsWith("verboseTabBar="))                \
@@ -493,6 +498,44 @@ InputGuard* InputGuard::s_instance = NULL;
 #endif
 
 // End of "class InputGuard"
+
+/******************************************************************************
+ * class LeftTabBarStyle
+ ******************************************************************************/
+
+// Display horizontal names for tabs added to the left. Inspired by:
+// https://web.archive.org/web/20211220014206/https://www.qtcentre.org/threads/13293-QTabWidget-customization?p=252492#post252492
+class LeftTabBarStyle : public QProxyStyle {
+public:
+	LeftTabBarStyle(int vMargin)
+	    : QProxyStyle()
+	    , m_vMargin(vMargin) { }
+	QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size, const QWidget* w) const {
+		QSize s = QProxyStyle::sizeFromContents(type, option, size, w);
+		if (type == QStyle::CT_TabBarTab) {
+			// The width will be the height after "s.transpose()".
+			s.setWidth(s.width() + m_vMargin);
+			s.transpose();
+		}
+		return s;
+	}
+	void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter, const QWidget* w) const {
+		if (element == CE_TabBarTabLabel) {
+			if (const QStyleOptionTab* tab = qstyleoption_cast<const QStyleOptionTab*>(option)) {
+				QStyleOptionTab optionTab(*tab);
+				optionTab.shape = QTabBar::RoundedNorth;
+				QProxyStyle::drawControl(element, &optionTab, painter, w);
+				return;
+			}
+		}
+		QProxyStyle::drawControl(element, option, painter, w);
+	}
+
+private:
+	int m_vMargin;
+};
+
+// End of "class LeftTabBarStyle"
 
 /******************************************************************************
  * class ReadOnlyColumn
@@ -3069,6 +3112,11 @@ char Guid::showForms(const QStringList& args) {
 
 				lastTab->setLayout(lastTabLayout);
 				lastTab->setProperty("guid_tab_disable_buttons", ws.disableButtons);
+
+				if (ws.tabsToLeft && lastTabBar->tabPosition() != QTabWidget::West) {
+					lastTabBar->setTabPosition(QTabWidget::West);
+					lastTabBar->tabBar()->setStyle(new LeftTabBarStyle(qMax(0, ws.tabsToLeftVMargin)));
+				}
 
 				if (ws.verboseTabBar)
 					lastTabBar->setProperty("guid_tab_bar_verbose", ws.verboseTabBar);
