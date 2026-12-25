@@ -2803,7 +2803,7 @@ void Guid::updateOkButton(QDialog* dlg, QWidget* tab) {
 }
 
 void Guid::updateFooterContent(QGroupBox* footer, QString newEntry) {
-	if (!footer || !(m_okCommandToFooter || m_okValuesToFooter))
+	if (!footer)
 		return;
 
 	QFormLayout* footerLayout = static_cast<QFormLayout*>(footer->layout());
