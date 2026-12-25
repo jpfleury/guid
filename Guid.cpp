@@ -5141,7 +5141,7 @@ char Guid::showForms(const QStringList& args) {
 
 			if (m_okCommand.isEmpty())
 				m_okCommandToFooter = false;
-			else if (!m_okCommand.contains(QRegExp("\bGUID_VALUES(_BASE64)?\b")))
+			else if (!m_okCommand.contains("GUID_VALUES"))
 				m_okCommand += "<>GUID_VALUES";
 
 			if (m_okCommandToFooter)
