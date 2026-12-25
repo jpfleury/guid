@@ -144,6 +144,7 @@ private:
 	QString labelText(const QString& s) const; // m_zenity requires \n and \t interpretation in html.
 	void listenToStdIn();
 	void notify(const QString message, bool noClose = false);
+	void notifyWhenReady();
 	QString printForms();
 	bool readGeneral(QStringList& args);
 	void setSysTrayAction(QString actionId, bool valueToSet);
@@ -204,6 +205,7 @@ private:
 	bool m_noTaskbar;
 	QString m_notificationHints;
 	uint m_notificationId;
+	QString m_notifyFile;
 	QString m_ok;
 	QString m_okCommand;
 	bool m_okCommandToFooter;

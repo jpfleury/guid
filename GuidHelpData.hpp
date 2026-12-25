@@ -102,6 +102,8 @@ Help("--always-on-top",
      QObject::tr("Force the dialog to be always on top of other windows")) <<
 Help("--no-taskbar",
      QObject::tr("Don't display the dialog in the taskbar")) <<
+Help("--notify-when-ready=\"Path to file\"",
+     QObject::tr("Write the word \"ready\" in the file specified when the dialog is displayed")) <<
 Help("--attach=WINDOW",
      QObject::tr("Set the parent window to attach to")) <<
 Help("--modal",

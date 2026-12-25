@@ -158,7 +158,9 @@
 	}                                                               \
 	dlg->show();                                                    \
 	if (m_noTaskbar)                                                \
-		dlg->activateWindow();
+		dlg->activateWindow();                                      \
+	if (!m_notifyFile.isEmpty())                                    \
+		notifyWhenReady();
 
 #define FINISH_DIALOG(_BTNS_)                                                    \
 	QDialogButtonBox* btns = new QDialogButtonBox(_BTNS_, Qt::Horizontal, dlg);  \
@@ -2466,6 +2468,17 @@ void Guid::notify(const QString message, bool noClose) {
 	dlg->move(QGuiApplication::screens().at(0)->availableGeometry().topRight() - QPoint(dlg->width() + 20, -20));
 }
 
+void Guid::notifyWhenReady() {
+	QOUT_ERR
+	QFile file(m_notifyFile);
+	if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+		file.write("ready\n");
+		file.close();
+	} else {
+		qOutErr << m_prefixErr + "unable to write to the file" << m_notifyFile << Qt::endl;
+	}
+}
+
 QString Guid::printForms() {
 	QOUT QFileDialog* dialog = static_cast<QFileDialog*>(m_dialog);
 	QList<QFormLayout*> layouts = dialog->findChildren<QFormLayout*>();
@@ -2536,6 +2549,8 @@ bool Guid::readGeneral(QStringList& args) {
 			m_alwaysOnTop = true;
 		} else if (args.at(i) == "--no-taskbar") {
 			m_noTaskbar = true;
+		} else if (args.at(i) == "--notify-when-ready") {
+			m_notifyFile = NEXT_ARG;
 		} else if (args.at(i) == "--attach") {
 			bool ok;
 			const int w = NEXT_ARG.toUInt(&ok, 0);
