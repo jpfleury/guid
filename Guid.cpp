@@ -553,6 +553,9 @@ public:
 		contentLayout->addLayout(formLayout);
 		contentLayout->addStretch();
 
+		// Scroll the form instead of shrinking widgets like texts and lists.
+		content->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
+
 		setFocusPolicy(Qt::NoFocus);
 		setFrameShape(QFrame::NoFrame);
 		setWidget(content);
