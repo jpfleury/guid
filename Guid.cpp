@@ -1268,6 +1268,7 @@ Guid::Guid(int& argc, char** argv)
     , m_alwaysOnTop(false)
     , m_closeToSysTray(false)
     , m_dialog(NULL)
+    , m_fontSize(-1)
     , m_hasTimeout(false)
     , m_modal(false)
     , m_noFocus(false)
@@ -1312,6 +1313,15 @@ Guid::Guid(int& argc, char** argv)
 
 	if (!readGeneral(args))
 		return;
+
+	if (!m_fontFamily.isEmpty() || m_fontSize > 0) {
+		QFont appFont = QApplication::font();
+		if (!m_fontFamily.isEmpty())
+			appFont.setFamily(m_fontFamily);
+		if (m_fontSize > 0)
+			appFont.setPointSizeF(m_fontSize);
+		QApplication::setFont(appFont);
+	}
 
 	char error = 1;
 	foreach (const QString& arg, args) {
@@ -2524,7 +2534,13 @@ QString Guid::printForms() {
 
 bool Guid::readGeneral(QStringList& args) {
 	QStringList remains;
+	const bool isForms = args.contains("--forms");
+	bool isFormsWidget = false;
 	for (int i = 0; i < args.count(); ++i) {
+		// In forms, "--font-family" and "--font-size" added after a widget only apply to this widget.
+		if (isForms && (args.at(i) == "--text" || args.at(i).startsWith("--add-")))
+			isFormsWidget = true;
+
 		if (args.at(i) == "--title") {
 			m_caption = NEXT_ARG;
 		} else if (args.at(i) == "--window-icon") {
@@ -2553,6 +2569,13 @@ bool Guid::readGeneral(QStringList& args) {
 			if (!ok)
 				return !error("--spacing must be followed by a positive number");
 			m_spacing = s;
+		} else if (args.at(i) == "--font-family" && !isFormsWidget) {
+			m_fontFamily = NEXT_ARG;
+		} else if (args.at(i) == "--font-size" && !isFormsWidget) {
+			bool ok;
+			m_fontSize = NEXT_ARG.toDouble(&ok);
+			if (!ok || m_fontSize <= 0)
+				return !error("--font-size must be followed by a positive number");
 		} else if (args.at(i) == "--timeout") {
 			bool ok;
 			const int t = NEXT_ARG.toUInt(&ok);

@@ -202,6 +202,8 @@ private:
 	QString m_caption;
 	bool m_closeToSysTray;
 	QDialog* m_dialog;
+	QString m_fontFamily;
+	double m_fontSize;
 	bool m_hasTimeout;
 	bool m_helpMission;
 	QString m_icon;
