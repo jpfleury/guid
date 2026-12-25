@@ -2992,7 +2992,7 @@ char Guid::showEntry(const QStringList& args) {
 			dlg->setIntValue(NEXT_ARG.toInt());
 		} else if (args.at(i) == "--float") {
 			dlg->setInputMode(QInputDialog::DoubleInput);
-			dlg->setDoubleRange(DBL_MIN, DBL_MAX);
+			dlg->setDoubleRange(-DBL_MAX, DBL_MAX);
 			dlg->setDoubleValue(NEXT_ARG.toDouble());
 		} else {
 			WARN_UNKNOWN_ARG("--entry")
