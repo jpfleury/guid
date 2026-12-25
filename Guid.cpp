@@ -1292,7 +1292,7 @@ static void setTextInfo(QTextEdit* textInfo, bool waitIfEmpty = false) {
 	if (!isUrl && format != "html")
 		textInfo->setMaximumHeight(currentHeight);
 
-	if (heightToSet >= 0 && (heightToSet < currentHeight || format == "html" || isUrl))
+	if (heightToSet >= 0 && (heightToSet < currentHeight || !isReadOnly || format == "html" || isUrl))
 		textInfo->setMaximumHeight(heightToSet);
 }
 
