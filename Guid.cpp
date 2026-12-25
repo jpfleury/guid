@@ -223,6 +223,8 @@
 			ws.disableButtons = getWidgetSettingBool(setting);        \
 		else if (setting.startsWith("disableOkButton="))              \
 			ws.disableButtons = getWidgetSettingBool(setting);        \
+		else if (setting.startsWith("errCorrLevel="))                 \
+			ws.errCorrLevel = getWidgetSettingQString(setting);       \
 		else if (setting.startsWith("excludeFromOutput="))            \
 			ws.excludeFromOutput = getWidgetSettingBool(setting);     \
 		else if (setting.startsWith("foregroundColor="))              \
@@ -2263,8 +2265,16 @@ void Guid::updateTextInfo(QString filePath) {
  * private (1 of 2): misc.
  ******************************************************************************/
 
-void Guid::createQRCode(QLabel* label, QString text, int size) {
-	qrcodegen::QrCode qrCode = qrcodegen::QrCode::encodeText(text.toUtf8().data(), qrcodegen::QrCode::Ecc::HIGH);
+void Guid::createQRCode(QLabel* label, QString text, int size, QString errCorrLevel) {
+	qrcodegen::QrCode::Ecc ecc = qrcodegen::QrCode::Ecc::HIGH;
+	if (errCorrLevel == "low")
+		ecc = qrcodegen::QrCode::Ecc::LOW;
+	else if (errCorrLevel == "medium")
+		ecc = qrcodegen::QrCode::Ecc::MEDIUM;
+	else if (errCorrLevel == "quartile")
+		ecc = qrcodegen::QrCode::Ecc::QUARTILE;
+
+	qrcodegen::QrCode qrCode = qrcodegen::QrCode::encodeText(text.toUtf8().data(), ecc);
 	qint32 qrCodeSize = qrCode.getSize();
 	QImage qrCodeImage(qrCodeSize, qrCodeSize, QImage::Format_RGB32);
 	QRgb colorBlack = qRgb(0, 0, 0);
@@ -3844,7 +3854,7 @@ char Guid::showForms(const QStringList& args) {
 			if (ws.addLabel.isEmpty())
 				ws.hideLabel = true;
 
-			createQRCode(lastQRCodeContainer, next_arg, ws.size);
+			createQRCode(lastQRCodeContainer, next_arg, ws.size, ws.errCorrLevel);
 
 			ADD_WIDGET_TO_FORM(lastQRCodeLabel, lastQRCodeContainer)
 		}

@@ -709,10 +709,13 @@ Help("--var=NAME",
 Help("", "") <<
 
 // --add-qr-code
-Help("--add-qr-code=\"[addLabel=QR code label@][size=Size@]QR Code text\"",
+Help(R"HEREDOC(--add-qr-code="[addLabel=QR code label@][errCorrLevel=low|medium|quartile|high@]
+       [size=Size@]QR Code text")HEREDOC",
      QObject::tr(R"HEREDOC(Add a QR code in forms dialog.
 Note that this widget is not a user input field, so it doesn't appear in the console
-(no even as empty value) when user input is printed.)HEREDOC")) <<
+(no even as empty value) when user input is printed.
+The error correction level can be set with the variable "errCorrLevel=Level" (default is
+"high").)HEREDOC")) <<
 Help("--align=left|center|right",
      QObject::tr("Set QR code alignment")) <<
 Help("--hide",

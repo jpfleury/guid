@@ -64,6 +64,7 @@ struct WidgetSettings {
 	QString defMarkerVal8 = "";
 	QString defMarkerVal9 = "";
 	bool disableButtons = false;
+	QString errCorrLevel = "high";
 	bool excludeFromOutput = false;
 	QString foregroundColor = "";
 	bool hideLabel = false;
@@ -130,7 +131,7 @@ public:
 
 private:
 	// Misc.
-	void createQRCode(QLabel* label, QString text, int size);
+	void createQRCode(QLabel* label, QString text, int size, QString errCorrLevel);
 	bool error(const QString message);
 	QString labelText(const QString& s) const; // m_zenity requires \n and \t interpretation in html.
 	void listenToStdIn();
