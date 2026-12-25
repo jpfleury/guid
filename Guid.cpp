@@ -2881,7 +2881,7 @@ char Guid::showCalendar(const QStringList& args) {
 				else if (alignment == "right")
 					label->setAlignment(Qt::AlignRight);
 				else
-					qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+					qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 			} else
 				WARN_UNKNOWN_ARG("--text");
 		} else if (args.at(i) == "--day") {
@@ -3084,8 +3084,9 @@ char Guid::showFontSelection(const QStringList& args) {
 				qOutErr << m_prefixErr + "The output pattern doesn't include a placeholder for the font name..." << Qt::endl;
 		} else if (args.at(i) == "--sample") {
 			sample = NEXT_ARG;
+		} else {
+			WARN_UNKNOWN_ARG("--font-selection")
 		}
-		{ WARN_UNKNOWN_ARG("--font-selection") }
 	}
 	if (QLineEdit* smpl = dlg->findChild<QLineEdit*>("qt_fontDialog_sampleEdit"))
 		smpl->setText(sample);
@@ -4924,7 +4925,7 @@ char Guid::showForms(const QStringList& args) {
 					} else if (alignment == "right") {
 						labelToSet->setAlignment(Qt::AlignRight);
 					} else {
-						qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+						qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 					}
 				} else if (args.at(i) == "--bold") {
 					fontToSet.setBold(true);
@@ -4993,7 +4994,7 @@ char Guid::showForms(const QStringList& args) {
 					} else if (alignment == "right") {
 						lastTextInfo->setAlignment(Qt::AlignRight);
 					} else {
-						qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+						qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 					}
 				} else if (args.at(i) == "--bold") {
 					lastTextInfo->setFontWeight(QFont::Bold);
@@ -5059,7 +5060,7 @@ char Guid::showForms(const QStringList& args) {
 					} else if (alignment == "right") {
 						lastQRCodeContainer->setAlignment(Qt::AlignRight);
 					} else {
-						qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+						qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 					}
 				}
 			}
@@ -5308,7 +5309,7 @@ char Guid::showForms(const QStringList& args) {
 			} else if (alignment == "right") {
 				fl->setLabelAlignment(Qt::AlignRight);
 			} else {
-				qOutErr << m_prefixErr + "argument --forms-align: unknown value" << args.at(i) << Qt::endl;
+				qOutErr << m_prefixErr + "argument --forms-align: unknown value" << alignment << Qt::endl;
 			}
 		}
 
@@ -5550,7 +5551,7 @@ char Guid::showList(const QStringList& args) {
 				else if (alignment == "right")
 					lbl->setAlignment(Qt::AlignRight);
 				else
-					qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+					qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 			} else
 				WARN_UNKNOWN_ARG("--text");
 		} else if (args.at(i) == "--multiple") {
@@ -5728,8 +5729,9 @@ char Guid::showPassword(const QStringList& args) {
 			break;
 		} else if (args.at(i) == "--prompt") {
 			prompt = NEXT_ARG;
+		} else {
+			WARN_UNKNOWN_ARG("--password")
 		}
-		{ WARN_UNKNOWN_ARG("--password") }
 	}
 
 	tll->addWidget(new QLabel(prompt, dlg));
@@ -5818,7 +5820,7 @@ char Guid::showScale(const QStringList& args) {
 				else if (alignment == "right")
 					lbl->setAlignment(Qt::AlignRight);
 				else
-					qOutErr << m_prefixErr + "argument --align: unknown value" << args.at(i) << Qt::endl;
+					qOutErr << m_prefixErr + "argument --align: unknown value" << alignment << Qt::endl;
 			} else
 				WARN_UNKNOWN_ARG("--text");
 		} else if (args.at(i) == "--value")
