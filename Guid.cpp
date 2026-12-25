@@ -230,6 +230,8 @@
 			ws.image = getWidgetSettingQString(setting);              \
 		else if (setting.startsWith("keepOpen="))                     \
 			ws.keepOpen = getWidgetSettingBool(setting);              \
+		else if (setting.startsWith("mark="))                         \
+			ws.mark = getWidgetSettingBool(setting);                  \
 		else if (setting.startsWith("monitor="))                      \
 			ws.monitorFile = getWidgetSettingBool(setting);           \
 		else if (setting.startsWith("monitorMarkerFile1="))           \
@@ -675,6 +677,16 @@ static void buildFormsList(QTreeWidget** tree, GList& list, QStringList& columns
 			item->setText(0, QString());
 	}
 
+	bool roColumnsMark = tw->property("guid_list_read_only_columns_mark").toBool();
+	foreach (QString roColumn, tw->property("guid_list_read_only_columns").toString().split('|')) {
+		int roColumnIndex = roColumn.toInt() - 1;
+		if (roColumnIndex >= 0 && roColumnIndex < columns.count()) {
+			tw->setItemDelegateForColumn(roColumnIndex, new ReadOnlyColumn(tw));
+			if (roColumnsMark)
+				tw->headerItem()->setIcon(roColumnIndex, QIcon(":/locked"));
+		}
+	}
+
 	int stretchColumn = tw->property("guid_list_stretch_column").toInt();
 	if (stretchColumn == -1) {
 		tw->header()->setStretchLastSection(false);
@@ -698,11 +710,6 @@ static void buildFormsList(QTreeWidget** tree, GList& list, QStringList& columns
 		if (height < getQTreeWidgetSize(&tw).height())
 			tw->setFixedHeight(height);
 	}
-
-	int roColumnNumber = tw->property("guid_list_read_only_column").toInt();
-	roColumnNumber = roColumnNumber - 1;
-	if (roColumnNumber >= 0 && roColumnNumber < columns.count())
-		tw->setItemDelegateForColumn(roColumnNumber, new ReadOnlyColumn(tw));
 
 	if (tw->property("guid_list_sortable").toBool()) {
 		// Keep the original order until the user clicks on a column header.
@@ -3727,7 +3734,8 @@ char Guid::showForms(const QStringList& args) {
 			lastList->setProperty("guid_list_print_values_mode", "selected");
 			lastList->setProperty("guid_list_selection_type", "");
 			lastList->setProperty("guid_list_print_column", "1");
-			lastList->setProperty("guid_list_read_only_column", -1);
+			lastList->setProperty("guid_list_read_only_columns", "");
+			lastList->setProperty("guid_list_read_only_columns_mark", false);
 			lastList->setProperty("guid_list_sortable", false);
 			lastList->setProperty("guid_list_copy_column", ws.copyColumn);
 			lastList->setProperty("guid_list_stretch_column", ws.stretchColumn);
@@ -4312,14 +4320,14 @@ char Guid::showForms(const QStringList& args) {
 			}
 		}
 
-		// --read-only-column
-		else if (args.at(i) == "--read-only-column") {
+		// --read-only-columns || --read-only-column (previous name)
+		else if (args.at(i) == "--read-only-columns" || args.at(i) == "--read-only-column") {
 			next_arg = NEXT_ARG;
+			SET_WIDGET_SETTINGS(next_arg)
+
 			if (lastWidgetId == "list") {
-				int roColumnNumber = next_arg.toInt(&ok);
-				if (!ok)
-					roColumnNumber = -1;
-				lastList->setProperty("guid_list_read_only_column", roColumnNumber);
+				lastList->setProperty("guid_list_read_only_columns", next_arg);
+				lastList->setProperty("guid_list_read_only_columns_mark", ws.mark);
 			} else {
 				WARN_UNKNOWN_ARG("--add-list");
 			}

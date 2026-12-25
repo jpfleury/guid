@@ -586,8 +586,11 @@ Help("--radiolist",
      QObject::tr("Add radio buttons in the first column (only one row will be selectable)")) <<
 Help("--editable",
      QObject::tr("Allow the user to edit list values")) <<
-Help("--read-only-column=Column number",
-     QObject::tr("If editable, set a specific column as read only")) <<
+Help("--read-only-columns=\"[mark=true@]Column numbers separated by |\"",
+     QObject::tr(R"HEREDOC(If editable, set specific columns as read only.
+To display an icon in the header of these columns, add the variable "mark=true". Examples:
+--read-only-columns=1
+--read-only-columns="mark=true@2|5|7")HEREDOC")) <<
 Help("--multiple",
      QObject::tr("Allow multiple rows to be selected")) <<
 Help("--no-selection",

@@ -69,6 +69,7 @@ struct WidgetSettings {
 	bool hideLabel = false;
 	QString image = "";
 	bool keepOpen = false;
+	bool mark = false;
 	bool monitorFile = false;
 	QString monitorMarkerFile1 = "";
 	QString monitorMarkerFile2 = "";
