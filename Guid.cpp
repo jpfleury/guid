@@ -2029,7 +2029,7 @@ void Guid::printFormsAfterOKClick() {
 
 	QList<QDoubleSpinBox*> doubleSpinBoxes = dialog->findChildren<QDoubleSpinBox*>();
 	foreach (QDoubleSpinBox* doubleSpinBox, doubleSpinBoxes) {
-		int defaultDoubleSpinBoxValue = doubleSpinBox->property("guid_double_spin_box_default").toDouble(&ok);
+		double defaultDoubleSpinBoxValue = doubleSpinBox->property("guid_double_spin_box_default").toDouble(&ok);
 		if (ok && defaultDoubleSpinBoxValue != -DBL_MAX)
 			doubleSpinBox->setValue(defaultDoubleSpinBoxValue);
 		else
