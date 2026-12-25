@@ -48,6 +48,7 @@
 #include <QLocale>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QMetaEnum>
 #include <QProcess>
 #include <QProgressDialog>
 #include <QPropertyAnimation>
@@ -996,6 +997,24 @@ static int getWidgetSettingInt(QString setting) {
 	if (!ok)
 		value = -100;
 	return value;
+}
+
+static QIcon getMenuItemIcon(const QString& icon) {
+	if (icon == "false")
+		return QIcon();
+
+	if (icon.startsWith(":/") || QFile::exists(icon))
+		return QIcon(icon);
+
+	QMetaEnum standardIcons = QMetaEnum::fromType<QStyle::StandardPixmap>();
+	bool ok;
+	int iconNumber = icon.toInt(&ok);
+	if (!ok)
+		iconNumber = standardIcons.keyToValue(icon.toLatin1().constData(), &ok);
+	if (!ok || !standardIcons.valueToKey(iconNumber))
+		iconNumber = QStyle::SP_TitleBarMaxButton;
+
+	return QApplication::style()->standardIcon(QStyle::StandardPixmap(iconNumber));
 }
 
 static QString getWidgetSettingQString(QString setting) {
@@ -3033,7 +3052,6 @@ char Guid::showForms(const QStringList& args) {
 	// menu
 	QMenuBar* lastMenu = NULL;
 	QLabel* lastMenuLabel = NULL;
-	QIcon menuActionIcon = QApplication::style()->standardIcon(QStyle::SP_TitleBarMaxButton);
 	bool lastMenuIsTopMenu = false;
 
 	// password
@@ -3424,8 +3442,7 @@ char Guid::showForms(const QStringList& args) {
 
 						QAction* menuAction = new QAction(menuItemName, this);
 
-						if (menuItemIcon != "false" || menuItemIcon != "0")
-							menuAction->setIcon(menuActionIcon);
+						menuAction->setIcon(getMenuItemIcon(menuItemIcon));
 
 						menuAction->setProperty("guid_menu_item_name", menuItemName);
 						menuAction->setProperty("guid_menu_item_exit_code", menuItemExitCode);

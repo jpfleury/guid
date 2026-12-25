@@ -671,9 +671,11 @@ Allowed values are as follows:
  guidError<>Error to display
   4) Print command output: true|false. If the value is "true", the command output
  will be printed to the console.
-  5) Icon: For now, the only valid value is "false". If the value is "false", the
- default icon won't be added to the left of the menu item.
- TODO: Set arbitrary icon.
+  5) Icon: If the value is "false", the default icon won't be added to the left of the
+ menu item. Otherwise, it can be the path to an image, a resource shipped with guid
+ (for example ":/info"), or the name or number of a built-in Qt icon (for example
+ "SP_DirIcon"). See the complete list at the following address:
+ https://doc.qt.io/qt-5/qstyle.html#StandardPixmap-enum
 No matter if the dialog is closed or not after a click on the menu item, all
 settings (menu name, exit code, etc.) are printed to the console after a click,
 so it can be parsed by an external script. Here's an example:
