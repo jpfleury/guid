@@ -867,7 +867,7 @@ Help("--editable",
      QObject::tr("Allow the user to edit text")) <<
 Help("--plain",
      QObject::tr(R"HEREDOC(Force plain text (zenity default limitation), otherwise guid will try
-to guess automatically the format)HEREDOC")) <<
+to guess automatically the format. Formatting is also removed from pasted text.)HEREDOC")) <<
 Help("--html",
      QObject::tr("Force HTML format, otherwise guid will try to guess automatically the format")) <<
 Help("--newline-separator=SEPARATOR",
@@ -1225,7 +1225,7 @@ Help("--font=TEXT",
      QObject::tr("Set the text font")) <<
 Help("--plain",
      QObject::tr(R"HEREDOC(Force plain text (zenity default limitation), otherwise guid will try
-to guess automatically the format)HEREDOC")) <<
+to guess automatically the format. Formatting is also removed from pasted text.)HEREDOC")) <<
 Help("--html",
      QObject::tr("Force HTML format, otherwise guid will try to guess automatically the format")) <<
 Help("", "") <<

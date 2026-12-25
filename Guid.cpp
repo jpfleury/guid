@@ -1063,6 +1063,7 @@ static void setTextInfo(QTextEdit* textInfo) {
 	int heightToSet = textInfo->property("guid_text_height").toInt();
 
 	textInfo->setReadOnly(isReadOnly);
+	textInfo->setAcceptRichText(format != "plain");
 	if (textInfo->isReadOnly()) {
 		QPalette pal = textInfo->viewport()->palette();
 		for (int i = 0; i < 3; ++i) { // Disabled, Active, Inactive, Normal
@@ -5180,6 +5181,7 @@ char Guid::showText(const QStringList& args) {
 			te->setProperty("guid_html", true);
 		} else if (args.at(i) == "--plain") {
 			plain = true;
+			te->setAcceptRichText(false);
 		} else if (args.at(i) == "--no-interaction") {
 			onlyMarkup = true;
 		} else {
