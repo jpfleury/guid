@@ -1040,6 +1040,22 @@ static QIcon getMenuItemIcon(const QString& icon) {
 	return QApplication::style()->standardIcon(QStyle::StandardPixmap(iconNumber));
 }
 
+// Usable area of the screen where the dialog will probably be displayed.
+static QSize getScreenSize() {
+	QScreen* screen = QGuiApplication::screenAt(QCursor::pos());
+	if (!screen)
+		screen = QGuiApplication::primaryScreen();
+	return screen ? screen->availableGeometry().size() : QSize();
+}
+
+// The size is in pixels, or in percentage of the screen if it ends with "%".
+static int getDialogLength(QString length, int screenLength, bool* ok) {
+	if (!length.endsWith("%"))
+		return length.toUInt(ok);
+	length.chop(1);
+	return qRound(length.toUInt(ok) * screenLength / 100.0);
+}
+
 static QString getWidgetSettingQString(QString setting) {
 	QStringList results = setting.split("=");
 	results.removeAt(0);
@@ -2653,15 +2669,15 @@ bool Guid::readGeneral(QStringList& args) {
 			m_icon = NEXT_ARG;
 		} else if (args.at(i) == "--width") {
 			bool ok;
-			const int w = NEXT_ARG.toUInt(&ok);
+			const int w = getDialogLength(NEXT_ARG, getScreenSize().width(), &ok);
 			if (!ok)
-				return !error("--width must be followed by a positive number");
+				return !error("--width must be followed by a positive number or percentage");
 			m_size.setWidth(w);
 		} else if (args.at(i) == "--height") {
 			bool ok;
-			const int h = NEXT_ARG.toUInt(&ok);
+			const int h = getDialogLength(NEXT_ARG, getScreenSize().height(), &ok);
 			if (!ok)
-				return !error("--height must be followed by a positive number");
+				return !error("--height must be followed by a positive number or percentage");
 			m_size.setHeight(h);
 		} else if (args.at(i) == "--padding") {
 			bool ok;

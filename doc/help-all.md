@@ -67,9 +67,9 @@ Below is the complete output of the `guid --help-all` command.
 --window-icon=/path/to/icon
 	Set the window icon
 --width=WIDTH
-	Set the dialog width
+	Set the dialog width in pixels, or in percentage of the screen width (example: "80%")
 --height=HEIGHT
-	Set the dialog height
+	Set the dialog height in pixels, or in percentage of the screen height (example: "80%")
 --padding=PADDING
 	Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)
 --spacing=SPACING

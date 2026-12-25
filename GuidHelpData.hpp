@@ -83,9 +83,9 @@ Help("--title=TITLE",
 Help("--window-icon=/path/to/icon",
      QObject::tr("Set the window icon")) <<
 Help("--width=WIDTH",
-     QObject::tr("Set the dialog width")) <<
+     QObject::tr("Set the dialog width in pixels, or in percentage of the screen width (example: \"80%\")")) <<
 Help("--height=HEIGHT",
-     QObject::tr("Set the dialog height")) <<
+     QObject::tr("Set the dialog height in pixels, or in percentage of the screen height (example: \"80%\")")) <<
 Help("--padding=PADDING",
      QObject::tr("Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)")) <<
 Help("--spacing=SPACING",
