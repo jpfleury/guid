@@ -918,7 +918,34 @@ static QString getWidgetSettingQString(QString setting) {
 	return results.join("=");
 }
 
-static GList listValuesFromFile(QString data) {
+// Some editors empty the file before writing the new content, so "waitIfEmpty" allows to wait a
+// little when the file is read just after a change.
+static QString getFileContent(const QString& filePath, bool waitIfEmpty = false) {
+	QByteArray content;
+	int timer = waitIfEmpty ? 500 : 0;
+	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+	while (true) {
+		QFile file(filePath);
+		if (file.open(QIODevice::ReadOnly)) {
+			content = file.readAll();
+			file.close();
+		}
+
+		if (!content.isEmpty() || timer <= 0)
+			break;
+
+		timer = timer - 20;
+		QThread::msleep(20);
+	}
+
+	while (content.right(1) == "\n")
+		content.chop(1);
+
+	return QString::fromUtf8(content);
+}
+
+static GList listValuesFromFile(QString data, bool waitIfEmpty = false) {
 	GList list = GList();
 	QStringList data_join;
 	QStringList data_split = data.split('@');
@@ -935,12 +962,8 @@ static GList listValuesFromFile(QString data) {
 	if (list.fileSep.isEmpty())
 		list.fileSep = "\n";
 	list.filePath = data_join.join('@');
-	QFile file(list.filePath);
-	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	if (file.open(QIODevice::ReadOnly)) {
-		list.val = QString::fromLocal8Bit(file.readAll()).trimmed().replace(QRegExp("[\r\n]+"), list.fileSep).split(list.fileSep);
-		file.close();
-	}
+	if (QFile::exists(list.filePath))
+		list.val = getFileContent(list.filePath, waitIfEmpty).trimmed().replace(QRegExp("[\r\n]+"), list.fileSep).split(list.fileSep);
 	return list;
 }
 
@@ -985,7 +1008,7 @@ static void setTabBar(QTabWidget*& tabBar, QFormLayout*& layout, QLabel* tabBarL
 	tabIndex = -1;
 }
 
-static void setText(QLabel* text) {
+static void setText(QLabel* text, const QString& fileChanged = QString()) {
 	QString textTemplate = text->property("guid_text_content").toString();
 	QString textContent = textTemplate;
 	QString defaultTextContent = textTemplate;
@@ -1013,15 +1036,8 @@ static void setText(QLabel* text) {
 		QString filePath = text->property(propMarkerFile.toStdString().c_str()).toString();
 
 		if (!filePath.isEmpty()) {
-			QFile file(filePath);
-			QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-
-			if (file.open(QIODevice::ReadOnly)) {
-				QByteArray markerValue = file.readAll();
-				while (markerValue.right(1) == "\n")
-					markerValue.chop(1);
-
-				QString newValue = QString(markerValue);
+			if (QFile::exists(filePath)) {
+				QString newValue = getFileContent(filePath, filePath == fileChanged);
 				QString propMonitorVarName = "guid_text_monitor_var_name_" + QString::number(i);
 				QString monitorVarName = text->property(propMonitorVarName.toStdString().c_str()).toString();
 				bool varFound = false;
@@ -1044,8 +1060,6 @@ static void setText(QLabel* text) {
 					newValue = defMarkerVal;
 
 				textContent.replace("GUID_MARKER_" + QString::number(i), newValue);
-
-				file.close();
 			}
 		}
 	}
@@ -1054,7 +1068,7 @@ static void setText(QLabel* text) {
 		text->setText(textContent);
 }
 
-static void setTextInfo(QTextEdit* textInfo) {
+static void setTextInfo(QTextEdit* textInfo, bool waitIfEmpty = false) {
 	QString filename = textInfo->property("guid_text_filename").toString();
 	bool isReadOnly = textInfo->property("guid_text_read_only").toBool();
 	bool isUrl = textInfo->property("guid_text_is_url").toBool();
@@ -1093,21 +1107,14 @@ static void setTextInfo(QTextEdit* textInfo) {
 			delete curl;
 		});
 		curl->start(curlPath, QStringList() << "-L" << "-s" << filename);
-	} else {
-		QFile file(filename);
-		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		if (file.open(QIODevice::ReadOnly)) {
-			QByteArray content = file.readAll();
-			while (content.right(1) == "\n")
-				content.chop(1);
-			if (format == "html")
-				textInfo->setHtml(QString::fromLocal8Bit(content));
-			else if (format == "plain")
-				textInfo->setPlainText(QString::fromLocal8Bit(content));
-			else
-				textInfo->setText(QString::fromLocal8Bit(content));
-			file.close();
-		}
+	} else if (QFile::exists(filename)) {
+		QString content = getFileContent(filename, waitIfEmpty);
+		if (format == "html")
+			textInfo->setHtml(content);
+		else if (format == "plain")
+			textInfo->setPlainText(content);
+		else
+			textInfo->setText(content);
 	}
 
 	QFont defaultFont = textInfo->document()->defaultFont();
@@ -2035,7 +2042,7 @@ void Guid::updateCombo(QString filePath) {
 	foreach (QComboBox* combo, sender()->parent()->findChildren<QComboBox*>()) {
 		if (combo->property("guid_monitor_file").toBool() && combo->property("guid_file_path").toString() == filePath) {
 			combo->clear();
-			GList list = listValuesFromFile(filePath);
+			GList list = listValuesFromFile(filePath, true);
 			combo->addItems(list.val);
 			bool ok;
 			int currentIndex = combo->property("guid_combo_default_index").toInt(&ok);
@@ -2058,7 +2065,7 @@ void Guid::updateFooter(QString filePath) {
 	if (!footer)
 		return;
 
-	updateFooterContentFromFile(footer, filePath);
+	updateFooterContentFromFile(footer, filePath, true);
 }
 
 void Guid::updateList(QString filePath) {
@@ -2090,7 +2097,7 @@ void Guid::updateList(QString filePath) {
 			if (!propFileSep.isEmpty())
 				fileArg += "sep=" + propFileSep + "@";
 			fileArg += filePath;
-			GList list = listValuesFromFile(fileArg);
+			GList list = listValuesFromFile(fileArg, true);
 			list.val = addColumnToListValues(list.val, list.addValue, columnCount);
 			for (int i = 0; i < list.val.count();) {
 				QStringList itemValues;
@@ -2148,7 +2155,7 @@ void Guid::updateText(QString filePath) {
 		for (int i = 1; i < 10; ++i) {
 			QString propMarkerFile = "guid_text_monitor_marker_file_" + QString::number(i);
 			if (l->property(propMarkerFile.toStdString().c_str()).toString() == filePath) {
-				setText(l);
+				setText(l, filePath);
 			}
 		}
 	}
@@ -2163,7 +2170,7 @@ void Guid::updateTextInfo(QString filePath) {
 
 	foreach (QTextEdit* ti, watcher->parent()->findChildren<QTextEdit*>()) {
 		if (ti->property("guid_text_filename").toString() == filePath && ti->property("guid_text_monitor_file").toBool()) {
-			setTextInfo(ti);
+			setTextInfo(ti, true);
 		}
 	}
 }
@@ -2403,17 +2410,11 @@ void Guid::updateFooterContent(QGroupBox* footer, QString newEntry) {
 	}
 }
 
-void Guid::updateFooterContentFromFile(QGroupBox* footer, QString filePath) {
+void Guid::updateFooterContentFromFile(QGroupBox* footer, QString filePath, bool waitIfEmpty) {
 	if (!QFile::exists(filePath))
 		return;
 
-	QStringList newEntries;
-	QFile file(filePath);
-	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	if (file.open(QIODevice::ReadOnly)) {
-		newEntries = QString::fromLocal8Bit(file.readAll()).trimmed().replace(QRegExp("[\r\n]+"), "\n").split("\n");
-		file.close();
-	}
+	QStringList newEntries = getFileContent(filePath, waitIfEmpty).trimmed().replace(QRegExp("[\r\n]+"), "\n").split("\n");
 
 	int nbNewEntries = newEntries.count();
 	for (int i = nbNewEntries - 1; i >= 0; --i) {

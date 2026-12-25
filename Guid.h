@@ -133,7 +133,7 @@ private:
 	bool readGeneral(QStringList& args);
 	void setSysTrayAction(QString actionId, bool valueToSet);
 	void updateFooterContent(QGroupBox* footer, QString newEntry);
-	void updateFooterContentFromFile(QGroupBox* footer, QString filePath);
+	void updateFooterContentFromFile(QGroupBox* footer, QString filePath, bool waitIfEmpty = false);
 
 	// Show dialogs
 	char showCalendar(const QStringList& args);
