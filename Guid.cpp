@@ -2978,7 +2978,7 @@ char Guid::showFileSelection(const QStringList& args) {
 		} else if (args.at(i) == "--separator")
 			dlg->setProperty("guid_separator", NEXT_ARG);
 		else if (args.at(i) == "--confirm-overwrite")
-			dlg->setOption(QFileDialog::DontConfirmOverwrite);
+			dlg->setOption(QFileDialog::DontConfirmOverwrite, false);
 		else if (args.at(i) == "--file-filter") {
 			QString mimeFilter = NEXT_ARG;
 			const int idx = mimeFilter.indexOf('|');
