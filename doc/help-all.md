@@ -26,6 +26,8 @@ Below is the complete output of the `guid --help-all` command.
 	Show file selection options
 --help-forms
 	Show forms dialog options
+--help-image
+	Show image dialog options
 --help-info
 	Show info dialog options
 --help-list
@@ -68,18 +70,39 @@ Below is the complete output of the `guid --help-all` command.
 	Set the dialog width
 --height=HEIGHT
 	Set the dialog height
+--padding=PADDING
+	Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)
+--spacing=SPACING
+	Set the spacing between dialog widgets (same dialogs as "--padding")
+--font-family=FAMILY
+	Set the dialog font family (in forms, it must be specified before widgets)
+--font-size=SIZE
+	Set the dialog font size (in forms, it must be specified before widgets)
 ---------------------------------------------
 --ok-label=TEXT
 	Set the label of the Ok button
 --cancel-label=TEXT
 	Set the label of the Cancel button
 ---------------------------------------------
+--colors="Primary color|Secondary color"
+	Set the primary color (used mainly for borders and selection) and the secondary color
+	(used mainly for the background of buttons and on hover) separated with "|". Example:
+	--colors="#227BBF|#CCE5F9"
+--font-antialias=prefer|no|no-subpixel
+	Set the font antialiasing
+--font-hinting=default|full|no|vertical
+	Set the font hinting level
+---------------------------------------------
 --timeout=TIMEOUT
 	Set dialog timeout in seconds
 --always-on-top
 	Force the dialog to be always on top of other windows
+--no-focus
+	Don't put the focus on the first field of the dialog
 --no-taskbar
 	Don't display the dialog in the taskbar
+--notify-when-ready="Path to file"
+	Write the word "ready" in the file specified when the dialog is displayed
 --attach=WINDOW
 	Set the parent window to attach to
 --modal
@@ -110,6 +133,8 @@ Below is the complete output of the `guid --help-all` command.
 	Display font selection dialog
 --forms
 	Display forms dialog
+--image
+	Display image dialog
 --info
 	Display info dialog
 --list
@@ -263,9 +288,9 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Set form label format to underline
 --small-caps
 	Set form label rendering to small-caps type
---font-family=FAMILY
+--field-font-family=FAMILY
 	Set font family for the form label
---font-size=SIZE
+--field-font-size=SIZE
 	Set font size for the form label
 --foreground-color=COLOR
 	Set form label color. Example:
@@ -295,6 +320,19 @@ The list of variables supported is displayed at the beginning of each widget sec
 			--header="stop=true" \
 			--add-entry="Field outside the header"
 ---------------------------------------------
+--status-bar="[backgroundColor=COLOR@][foregroundColor=COLOR@][hideLabel=true@]
+	[stop=true@]Status bar label"
+	Add a status bar to the form.
+	The status bar is a section without margins (so the background color fills the entire
+	dialog width) at the bottom of the dialog, under dialog buttons. It's useful to display
+	information (input fields added in the status bar are not parsed for user input). Next
+	fields will be added to the status bar unless a new "--status-bar" is added containing
+	the variable "stop=true". Example:
+		guid --forms \
+			--add-entry="Field outside the status bar" \
+			--status-bar="backgroundColor=#DEDEDE@hideLabel=true" \
+				--add-text="Text added in the status bar"
+---------------------------------------------
 --group="[addLabel=Group label@][stop=true@]Group name"
 	Add a group box (fieldset).
 	Next fields will be added to the group unless a new "--group" is added containing
@@ -307,8 +345,9 @@ The list of variables supported is displayed at the beginning of each widget sec
 			--group="stop=true" \
 			--add-text="Text outside the group"
 ---------------------------------------------
---tab="[addLabel=Tab bar label@][disableButtons=true@][selected=true@]
-	[stop=true@][verboseTabBar=true@]Tab name"
+--tab="[addLabel=Tab bar label@][disableOkButton=true@][okButtonName=Name@]
+	[selected=true@][stop=true@][tabsToLeft=true@][tabsToLeftVMargin=Margin@]
+	[verboseTabBar=true@]Tab name"
 	Create a tab bar.
 	After adding "--tab=NAME", next fields will be added to the tab NAME unless another
 	one is specified with "--tab=ANOTHER_NAME". Mark the tab as selected by default when
@@ -323,17 +362,26 @@ The list of variables supported is displayed at the beginning of each widget sec
 				--add-spin-box="Spin box in the tab 2" --min-value=10 --value=50 \
 			--tab="stop=true" \
 			--add-scale="Field outside the tab bar" --step=5
-	To disable dialog buttons when the tab is displayed, add the variable
-	"disableButtons=true". Example:
+	To disable the OK button when the tab is displayed, add the variable
+	"disableOkButton=true". To change the name of the OK button when the tab is displayed,
+	add the variable "okButtonName=Name". Example:
 		guid --forms \
 			--text="Form with a tab bar" \
 			--tab="Tab 1" \
 				--add-entry="Text field in the tab 1" \
 				--add-entry="Another text field in the tab 1" \
-			--tab="disableButtons=true@Tab 2" \
+			--tab="okButtonName=Apply@Tab 2" \
 				--add-spin-box="Spin box in the tab 2" --min-value=10 --value=50 \
 			--tab="stop=true" \
 			--add-scale="Field outside the tab bar" --step=5
+	To display tabs to the left with horizontal names, add the variable "tabsToLeft=true"
+	to the first tab. The vertical margin added to each tab can be set with the variable
+	"tabsToLeftVMargin=Margin" (default is 10). Example:
+		guid --forms \
+			--tab="tabsToLeft=true@Tab 1" \
+				--add-entry="Text field in the tab 1" \
+			--tab="Tab 2" \
+				--add-entry="Text field in the tab 2"
 	To include information about the tab bar in values printed to the console, add the
 	variable "verboseTabBar=true". Separators will be added in the output between tab
 	fields and the selected tab will be marked with "*".
@@ -387,8 +435,11 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Here's what the output printed to the console looks like:
 		cal=2020-12-12|pseudo=Little Mouse
 ---------------------------------------------
---add-checkbox="[addLabel=Checkbox label@]Checkbox text"
-	Add a checkbox in forms dialog
+--add-checkbox="[addLabel=Checkbox label@][imageChecked=Path to image@]
+	[imageUnchecked=Path to image@]Checkbox text"
+	Add a checkbox in forms dialog.
+	To replace default images, add the variables "imageChecked=Path to image" and
+	"imageUnchecked=Path to image".
 --checked
 	Make the checkbox checked by default
 --hide
@@ -449,6 +500,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 ---------------------------------------------
 --add-entry="[hideLabel=true@]Entry label"
 	Add a text entry in forms dialog
+--entry-text=TEXT
+	Set the entry text
 --float=FLOATING_POINT
 	Floating point input only, preset given value
 --int=INTEGER
@@ -490,16 +543,18 @@ The list of variables supported is displayed at the beginning of each widget sec
 --file-separator=SEPARATOR
 	Set output separator character if there are multiple files selected
 	(default is "~")
+--field-width=WIDTH
+	Set the field width
 --hide
 	Hide the widget but retain its size in the dialog.
 	Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,
 	so it doesn't appear in the console (no even as empty value) when user input is printed.
 ---------------------------------------------
---add-list="[addNewRowButton=true@][excludeFromOutput=true@]
-			[hideLabel=true@]List label"
+--add-list="[addNewRowButton=true@][buttonText=Text@][copyColumn=Column number@]
+	[excludeFromOutput=true@][hideLabel=true@][stretchColumn=Column number@]List label"
 	Add a list in forms dialog.
 	To include a button allowing to add new rows when clicked, add the variable
-	"addNewRowButton=true". Example:
+	"addNewRowButton=true". Its text can be set with the variable "buttonText=Text". Example:
 		guid --forms \
 			--add-list="addNewRowButton=true@My list" \
 				--column-values="C1|C2" --show-header \
@@ -507,6 +562,11 @@ The list of variables supported is displayed at the beginning of each widget sec
 	To exclude the list from the output printed to the console, add the variable
 	"excludeFromOutput=true". It's useful when using lists for displaying data instead of
 	asking users to make a selection.
+	To copy only a specific column (instead of the whole row) with the contextual menu
+	displayed on right-click, add the variable "copyColumn=Column number".
+	By default, the last column is stretched to take up all the available space. To stretch
+	another column, add the variable "stretchColumn=Column number". To disable stretching,
+	set "stretchColumn=-1".
 	To hide the list label, add the variable "hideLabel=true". Example:
 		guid --forms \
 			--add-list="addNewRowButton=true@hideLabel=true@Label hidden" \
@@ -514,8 +574,10 @@ The list of variables supported is displayed at the beginning of each widget sec
 				--list-values="v1|v2|v3|v4" --editable
 --column-values=Column names separated by |
 	List of column names
---list-values=List values separated by |
-	List values
+--list-values="[sep=Separator@]List values separated by |"
+	List values.
+	By default, the character "|" is used as separator between values. To use another
+	separator, specify it at the beginning with the variable "sep=Separator".
 --list-values-from-file="[addValue=Value@][monitor=true@][sep=Separator@]Path to file"
 	Use the file content as list values. Example:
 		guid --forms \
@@ -552,8 +614,11 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Add radio buttons in the first column (only one row will be selectable)
 --editable
 	Allow the user to edit list values
---read-only-column=Column number
-	If editable, set a specific column as read only
+--read-only-columns="[mark=true@]Column numbers separated by |"
+	If editable, set specific columns as read only.
+	To display an icon in the header of these columns, add the variable "mark=true". Examples:
+	--read-only-columns=1
+	--read-only-columns="mark=true@2|5|7"
 --multiple
 	Allow multiple rows to be selected
 --no-selection
@@ -566,6 +631,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 --print-values=selected|all
 	Print selected values (by default) or all values (useful in combination
 	with "--editable" to get updated values).
+--list-column-separator=SEPARATOR
+	Set output separator character for list columns (default is ",")
 --list-row-separator=SEPARATOR
 	Set output separator character for list rows (default is "~")
 --field-width=WIDTH
@@ -574,6 +641,12 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Set the field height
 --show-header
 	Show the columns header
+--field-font-family=FAMILY
+	Set font family
+--field-font-size=SIZE
+	Set font size
+--sortable
+	Sort list values when clicking on a column header
 --hide
 	Hide the widget but retain its size in the dialog.
 	Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,
@@ -615,7 +688,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 		1              2  3  4 5
 		Menu item name;-1;"";0;""
 	Allowed values are as follows:
-	1) Menu item name: Any string not containing the character ";".
+	1) Menu item name: Any string not containing the character ";". If the name of a
+		second level menu item is "guidAddSeparator", a separator will be added instead.
 	2) Exit code: Integer. If the value is < 0, the dialog will not be closed after
 		a click on the menu item. If the value is >=0 and <= 255, the dialog will be
 		closed with the exit code sent by the command "exit()".
@@ -631,9 +705,11 @@ The list of variables supported is displayed at the beginning of each widget sec
 			guidError<>Error to display
 	4) Print command output: true|false. If the value is "true", the command output
 		will be printed to the console.
-	5) Icon: For now, the only valid value is "false". If the value is "false", the
-		default icon won't be added to the left of the menu item.
-		TODO: Set arbitrary icon.
+	5) Icon: If the value is "false", the default icon won't be added to the left of the
+		menu item. Otherwise, it can be the path to an image, a resource shipped with guid
+		(for example ":/info"), or the name or number of a built-in Qt icon (for example
+		"SP_DirIcon"). See the complete list at the following address:
+		https://doc.qt.io/qt-5/qstyle.html#StandardPixmap-enum
 	No matter if the dialog is closed or not after a click on the menu item, all
 	settings (menu name, exit code, etc.) are printed to the console after a click,
 	so it can be parsed by an external script. Here's an example:
@@ -678,12 +754,25 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Here's what the output printed to the console looks like:
 		cal=2020-12-12|pseudo=Little Mouse
 ---------------------------------------------
---add-qr-code="[addLabel=QR code label@][size=Size@]QR Code text"
+--add-qr-code="[addLabel=QR code label@][errCorrLevel=low|medium|quartile|high@]
+	[monitorCol=Number@][monitorColSep=Separator@][monitorFilePath=Path to file@]
+	[monitorLine=Number@][size=Size@]QR Code text"
 	Add a QR code in forms dialog.
 	Note that this widget is not a user input field, so it doesn't appear in the console
 	(no even as empty value) when user input is printed.
+	The error correction level can be set with the variable "errCorrLevel=Level" (default is
+	"high").
+	To use the file content instead of the text specified, add the variable
+	"monitorFilePath=Path to file". The QR code will be updated when the file changes. It's
+	possible to use only a specific line with the variable "monitorLine=Number", and only a
+	specific column with the variables "monitorCol=Number" and "monitorColSep=Separator".
+	Example:
+		guid --forms \
+			--add-qr-code="monitorFilePath=/path/to/file@monitorLine=1@monitorCol=2@monitorColSep=;@"
 --align=left|center|right
 	Set QR code alignment
+--field-width=WIDTH
+	Set the width of the area containing the QR code
 --hide
 	Hide the widget but retain its size in the dialog.
 	Useful mainly for positioning other widgets.
@@ -793,6 +882,7 @@ The list of variables supported is displayed at the beginning of each widget sec
 		cal=2020-12-12|pseudo=Little Mouse
 ---------------------------------------------
 --add-text="[addLabel=Text label@][defMarkerVal1=Value@][image=Path to image@]
+			[imageHeight=Height@][imageWidth=Width@]
 			[monitorMarkerFile1=Path to file@][monitorVarName1=Variable name@]Text"
 	Add text without field.
 	Note that this widget is not a user input field, so it doesn't appear in the console
@@ -800,6 +890,10 @@ The list of variables supported is displayed at the beginning of each widget sec
 	To add an image to the left, add the variable "image=Path to the image". Example:
 		guid --forms \
 			--add-text="image=/path/to/image.png@Text displayed"
+	The image size can be set with the variables "imageHeight=Height" and "imageWidth=Width".
+	If only one is specified, proportions are kept. Example:
+		guid --forms \
+			--add-text="image=/path/to/image.png@imageHeight=64@Text displayed"
 	Default resources shipped with guid can be used. To do so, start the image path
 	with ":/" followed by the resource name. For example, to use a "warning" icon:
 		guid --forms \
@@ -834,9 +928,9 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Set text format to underline
 --small-caps
 	Set text rendering to small-caps type
---font-family=FAMILY
+--field-font-family=FAMILY
 	Set font family
---font-size=SIZE
+--field-font-size=SIZE
 	Set font size
 --foreground-color=COLOR
 	Set text color. Example:
@@ -890,7 +984,7 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Allow the user to edit text
 --plain
 	Force plain text (zenity default limitation), otherwise guid will try
-	to guess automatically the format
+	to guess automatically the format. Formatting is also removed from pasted text.
 --html
 	Force HTML format, otherwise guid will try to guess automatically the format
 --newline-separator=SEPARATOR
@@ -910,11 +1004,11 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Set text format to underline
 --small-caps
 	Set text rendering to small-caps type
---font-family=FAMILY
+--field-font-family=FAMILY
 	Set font family
 --font=TEXT
 	Set the text font
---font-size=SIZE
+--field-font-size=SIZE
 	Set font size
 --foreground-color=COLOR
 	Set text color. Example:
@@ -1008,8 +1102,19 @@ The list of variables supported is displayed at the beginning of each widget sec
 --no-cancel
 	Hide Cancel button
 ---------------------------------------------
+--loading-indicator="Path to file"
+	Add a loading indicator near dialog buttons.
+	The file specified is monitored. If its content is "true", the loading indicator is
+	displayed, otherwise it's hidden. The text displayed near the indicator can be set by
+	adding it after the character ":". Example of file content:
+	true:Please wait...
+---------------------------------------------
 --footer-name="Footer name"
 	Name of the footer fieldset
+--footer-font-family=FAMILY
+	Set the footer font family
+--footer-font-size=SIZE
+	Set the footer font size
 --footer-entries="Number of entries"
 	Number of entries to display in the footer (most recent entries are always displayed first).
 	Default is 3.
@@ -1022,7 +1127,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 --forms-align=left|center|right
 	Set label alignment for the entire form
 --separator=SEPARATOR
-	Set output separator character
+	Set output separator character (default is "|").
+	If a value typed by the user contains the separator, a warning is printed to stderr.
 --comment=COMMENT
 	Add comment for convenience in the command line arguments.
 	It'll be ignored when parsing arguments. Example:
@@ -1038,6 +1144,21 @@ The list of variables supported is displayed at the beginning of each widget sec
 			--tab="stop=true" \
 			--comment="--------------- SCALE ---------------" \
 			--add-scale="Field outside the tab bar" --step=5
+```
+
+### Image options
+
+```
+--filename="Path to image"
+	Set the path to the image to be displayed. Size can be set with "--width" and "--height"
+	(proportions are kept). A right-click on the image displays a menu allowing to close it.
+--animated
+	Set the image as animated
+--closing-file="Path to file"
+	File to monitor in order to know when the dialog must be closed.
+	Mandatory if "--timeout" is not specified. The dialog is closed when the file changes.
+--timeout=TIMEOUT
+	Set dialog timeout in seconds
 ```
 
 ### Info options
@@ -1105,6 +1226,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 --print-values=selected|all
 	Print selected values (by default) or all values (useful in combination
 	with "--editable" to get updated values).
+--list-column-separator=SEPARATOR
+	Set output separator character for list columns (default is ",")
 ---------------------------------------------
 --mid-search
 	Change list default search function searching for text in the middle, not at the
@@ -1203,7 +1326,7 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Set the text font
 --plain
 	Force plain text (zenity default limitation), otherwise guid will try
-	to guess automatically the format
+	to guess automatically the format. Formatting is also removed from pasted text.
 --html
 	Force HTML format, otherwise guid will try to guess automatically the format
 ---------------------------------------------

@@ -26,7 +26,8 @@ From script to full UI, here's a glimpse of what **guid** can create with minima
 - Color and font selectors
 - Custom text areas with live content from file or URL (HTML or plain text)
 - Static text blocks with formatting (bold, italics, small-caps, color, size...)
-- QR codes
+- QR codes (with text specified directly or read from a file)
+- Images (static or animated)
 - Standard dialogs: info, warning, error, question
 - Progress bars
 - Notification icons that respond to stdin
@@ -34,7 +35,7 @@ From script to full UI, here's a glimpse of what **guid** can create with minima
 ### Layout and structure
 
 - Menus (multi-level, with command execution and return codes)
-- Groups (fieldsets), headers, tabs, and multi-column layouts
+- Groups (fieldsets), headers, status bars, tabs, and multi-column layouts
 - Horizontal and vertical spacers, alignment control
 - Horizontal rules
 
@@ -43,13 +44,14 @@ From script to full UI, here's a glimpse of what **guid** can create with minima
 - Flexible console output (variable names, separators, prefixes, base64, etc.)
 - Live replacement of markers using file or INI-style variables
 - File monitoring for dynamic updates
+- Loading indicator controlled by a file
 - Execute shell commands on submit with control over dialog behavior
 - Footer logs from file content or command output
 - Comment-only arguments for structuring long command lines
 
 ### Window behavior and system integration
 
-- Custom window title, size, icon, modal behavior, and taskbar visibility
+- Custom window title, size, icon, fonts, colors, modal behavior, and taskbar visibility
 - Attach dialogs to a parent window or keep them always on top
 - Optional minimize/maximize window buttons
 - System tray integration: icon, close-to-tray behavior, and tray menu support
