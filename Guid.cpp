@@ -2210,7 +2210,17 @@ void Guid::readStdIn() {
 	} else if (m_type == List) {
 		if (QTreeWidget* tw = m_dialog->findChild<QTreeWidget*>()) {
 			const int twflags = tw->property("guid_list_flags").toInt();
-			addItems(tw, input, twflags & 1, twflags & 1 << 1, twflags & 1 << 2);
+			// Each line is the value of a single column.
+			static int column = 0;
+			foreach (QString value, input) {
+				if (column == 0) {
+					QStringList firstValue(value);
+					addItems(tw, firstValue, twflags & 1, twflags & 1 << 1, twflags & 1 << 2);
+				} else {
+					tw->topLevelItem(tw->topLevelItemCount() - 1)->setText(column, value);
+				}
+				column = (column + 1) % tw->columnCount();
+			}
 		}
 	}
 	if (notifier)
