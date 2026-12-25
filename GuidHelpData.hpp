@@ -535,6 +535,9 @@ Help("--add-entry=\"[hideLabel=true@]Entry label\"",
      QObject::tr("Add a text entry in forms dialog")) <<
 Help("--entry-text=TEXT",
      QObject::tr("Set the entry text")) <<
+Help("--entry-suggestion=TEXT",
+     QObject::tr(R"HEREDOC(Display a suggestion under the entry. A click on it replaces the entry text.
+It can be used many times for the same entry.)HEREDOC")) <<
 Help("--float=FLOATING_POINT",
      QObject::tr("Floating point input only, preset given value")) <<
 Help("--int=INTEGER",

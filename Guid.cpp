@@ -1049,7 +1049,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 		QString widgetsValue = NULL;
 		ValuePair resultPair;
 		ValuePair widgetPair;
-		if (t->property("guid_list_container").toBool() || t->property("guid_cols_container").toBool() || t->property("guid_file_sel_container").toBool() || t->property("guid_scale_container").toBool() || qstrcmp(t->metaObject()->className(), "QGroupBox") == 0) {
+		if (t->property("guid_list_container").toBool() || t->property("guid_cols_container").toBool() || t->property("guid_entry_container").toBool() || t->property("guid_file_sel_container").toBool() || t->property("guid_scale_container").toBool() || qstrcmp(t->metaObject()->className(), "QGroupBox") == 0) {
 			int nbResults = 0;
 			QList<QWidget*> wChildren = t->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly);
 			foreach (QWidget* widget, wChildren) {
@@ -4513,6 +4513,54 @@ char Guid::showForms(const QStringList& args) {
 				WARN_UNKNOWN_ARG("--add-entry");
 		}
 
+		// --entry-suggestion
+		else if (args.at(i) == "--entry-suggestion") {
+			next_arg = NEXT_ARG;
+			if (lastWidgetId != "entry") {
+				WARN_UNKNOWN_ARG("--add-entry");
+			} else if (!next_arg.isEmpty()) {
+				QWidget* container = lastEntry->parentWidget();
+				if (!container->property("guid_entry_container").toBool()) {
+					container = new QWidget(dlg);
+					container->setProperty("guid_entry_container", true);
+					container->setMaximumWidth(lastEntry->maximumWidth());
+
+					QList<QLayout*> entryLayouts = { columnsLayout, lastGroupLayout, lastTabLayout, headerLayout, statusBarLayout, fl };
+					foreach (QLayout* entryLayout, entryLayouts) {
+						if (!entryLayout || entryLayout->indexOf(lastEntry) == -1)
+							continue;
+						delete entryLayout->replaceWidget(lastEntry, container, Qt::FindDirectChildrenOnly);
+						break;
+					}
+
+					QVBoxLayout* containerLayout = new QVBoxLayout(container);
+					containerLayout->setContentsMargins(0, 0, 0, 0);
+					containerLayout->setSpacing(2);
+					containerLayout->addWidget(lastEntry);
+
+					// Keep the label aligned with the entry, and not with the whole container.
+					if (!columnsLayout || columnsLayout->indexOf(lastEntryLabel) == -1) {
+						int margin = (lastEntry->sizeHint().height() - lastEntryLabel->sizeHint().height()) / 2;
+						lastEntryLabel->setAlignment((lastEntryLabel->alignment() & Qt::AlignHorizontal_Mask) | Qt::AlignTop);
+						lastEntryLabel->setContentsMargins(0, qMax(0, margin), 0, 0);
+					}
+				}
+
+				QLabel* suggestion = new QLabel(QString("<a href=\"#\">%1</a>").arg(next_arg.toHtmlEscaped()));
+				suggestion->setTextFormat(Qt::RichText);
+				suggestion->setWordWrap(true);
+				suggestion->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+				container->layout()->addWidget(suggestion);
+
+				QLineEdit* entry = lastEntry;
+				connect(suggestion, &QLabel::linkActivated, entry, [entry, next_arg]() {
+					entry->selectAll();
+					entry->insert(next_arg);
+					entry->setFocus();
+				});
+			}
+		}
+
 		// --int
 		else if (args.at(i) == "--int") {
 			next_arg = NEXT_ARG;
@@ -4552,6 +4600,8 @@ char Guid::showForms(const QStringList& args) {
 			next_arg = NEXT_ARG;
 			if (lastWidgetId == "entry") {
 				lastEntry->setMaximumWidth(next_arg.toInt());
+				if (lastEntry->parentWidget()->property("guid_entry_container").toBool())
+					lastEntry->parentWidget()->setMaximumWidth(next_arg.toInt());
 			} else if (lastWidgetId == "file-sel") {
 				lastFileSelContainer->setMaximumWidth(next_arg.toInt());
 			} else if (lastWidgetId == "qr-code") {

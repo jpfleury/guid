@@ -502,6 +502,9 @@ The list of variables supported is displayed at the beginning of each widget sec
 	Add a text entry in forms dialog
 --entry-text=TEXT
 	Set the entry text
+--entry-suggestion=TEXT
+	Display a suggestion under the entry. A click on it replaces the entry text.
+	It can be used many times for the same entry.
 --float=FLOATING_POINT
 	Floating point input only, preset given value
 --int=INTEGER
