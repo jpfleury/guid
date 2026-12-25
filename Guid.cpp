@@ -4517,6 +4517,15 @@ char Guid::showForms(const QStringList& args) {
 				WARN_UNKNOWN_ARG("--add-entry");
 		}
 
+		// --entry-suggestion-label
+		else if (args.at(i) == "--entry-suggestion-label") {
+			next_arg = NEXT_ARG;
+			if (lastWidgetId == "entry")
+				lastEntry->setProperty("guid_entry_suggestion_label", next_arg);
+			else
+				WARN_UNKNOWN_ARG("--add-entry");
+		}
+
 		// --entry-suggestion
 		else if (args.at(i) == "--entry-suggestion") {
 			next_arg = NEXT_ARG;
@@ -4550,7 +4559,13 @@ char Guid::showForms(const QStringList& args) {
 					}
 				}
 
-				QLabel* suggestion = new QLabel(QString("<a href=\"#\">%1</a>").arg(next_arg.toHtmlEscaped()));
+				QString suggestionLabel = lastEntry->property("guid_entry_suggestion_label").toString();
+				if (!suggestionLabel.isEmpty() && !Qt::mightBeRichText(suggestionLabel))
+					suggestionLabel = suggestionLabel.toHtmlEscaped();
+				if (!suggestionLabel.isEmpty())
+					suggestionLabel += " ";
+
+				QLabel* suggestion = new QLabel(suggestionLabel + "<a href=\"#\">" + next_arg.toHtmlEscaped() + "</a>");
 				suggestion->setTextFormat(Qt::RichText);
 				suggestion->setWordWrap(true);
 				suggestion->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);

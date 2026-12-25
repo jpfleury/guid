@@ -538,6 +538,12 @@ Help("--entry-text=TEXT",
 Help("--entry-suggestion=TEXT",
      QObject::tr(R"HEREDOC(Display a suggestion under the entry. A click on it replaces the entry text.
 It can be used many times for the same entry.)HEREDOC")) <<
+Help("--entry-suggestion-label=TEXT",
+     QObject::tr(R"HEREDOC(Set the text displayed before the suggestions of the entry (it must be specified
+before "--entry-suggestion"). Example:
+guid --forms \
+     --add-entry="Title" --entry-text="GET READY" \
+     --entry-suggestion-label="Suggestion:" --entry-suggestion="Get Ready")HEREDOC")) <<
 Help("--float=FLOATING_POINT",
      QObject::tr("Floating point input only, preset given value")) <<
 Help("--int=INTEGER",

@@ -505,6 +505,12 @@ The list of variables supported is displayed at the beginning of each widget sec
 --entry-suggestion=TEXT
 	Display a suggestion under the entry. A click on it replaces the entry text.
 	It can be used many times for the same entry.
+--entry-suggestion-label=TEXT
+	Set the text displayed before the suggestions of the entry (it must be specified
+	before "--entry-suggestion"). Example:
+		guid --forms \
+			--add-entry="Title" --entry-text="GET READY" \
+			--entry-suggestion-label="Suggestion:" --entry-suggestion="Get Ready"
 --float=FLOATING_POINT
 	Floating point input only, preset given value
 --int=INTEGER
