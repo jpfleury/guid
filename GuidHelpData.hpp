@@ -546,8 +546,10 @@ guid --forms \
      --list-values="v1|v2|v3|v4" --editable)HEREDOC")) <<
 Help("--column-values=Column names separated by |",
      QObject::tr("List of column names")) <<
-Help("--list-values=List values separated by |",
-     QObject::tr("List values")) <<
+Help("--list-values=\"[sep=Separator@]List values separated by |\"",
+     QObject::tr(R"HEREDOC(List values.
+By default, the character "|" is used as separator between values. To use another
+separator, specify it at the beginning with the variable "sep=Separator".)HEREDOC")) <<
 Help("--list-values-from-file=\"[addValue=Value@][monitor=true@][sep=Separator@]Path to file\"",
      QObject::tr(R"HEREDOC(Use the file content as list values. Example:
 guid --forms \
@@ -598,6 +600,8 @@ all columns.)HEREDOC")) <<
 Help("--print-values=selected|all",
      QObject::tr(R"HEREDOC(Print selected values (by default) or all values (useful in combination
 with "--editable" to get updated values).)HEREDOC")) <<
+Help("--list-column-separator=SEPARATOR",
+     QObject::tr("Set output separator character for list columns (default is \",\")")) <<
 Help("--list-row-separator=SEPARATOR",
      QObject::tr("Set output separator character for list rows (default is \"~\")")) <<
 Help("--field-width=WIDTH",
@@ -1098,6 +1102,8 @@ without user interaction))HEREDOC")) <<
 Help("--print-values=selected|all",
      QObject::tr(R"HEREDOC(Print selected values (by default) or all values (useful in combination
 with "--editable" to get updated values).)HEREDOC")) <<
+Help("--list-column-separator=SEPARATOR",
+     QObject::tr("Set output separator character for list columns (default is \",\")")) <<
 Help("", "") <<
 
 Help("--mid-search",

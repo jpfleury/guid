@@ -719,7 +719,7 @@ static void buildFormsList(QTreeWidget** tree, GList& list, QStringList& columns
 }
 
 static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat,
-    const QString& separator, const QString& listRowSeparator) {
+    const QString& separator, const QString& listColumnSeparator, const QString& listRowSeparator) {
 	if (!w || w->property("guid_hide").toBool())
 		return ValuePair(false, QString());
 
@@ -767,7 +767,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 					for (int i = 0; i < t->columnCount(); ++i) {
 						if (printColumn == "all" || printColumn == QString::number(i + 1)) {
 							if (i > 0)
-								rowValue += ',';
+								rowValue += listColumnSeparator;
 
 							if (i == 0) {
 								if (isChecked)
@@ -792,7 +792,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 				for (int i = 0; i < t->columnCount(); ++i) {
 					if (printColumn == "all" || printColumn == QString::number(i + 1)) {
 						if (i > 0)
-							rowValue += ',';
+							rowValue += listColumnSeparator;
 						rowValue += item->text(i);
 					}
 				}
@@ -856,7 +856,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 			foreach (QWidget* tabChild, tabChildren) {
 				if (qstrcmp(tabChild->metaObject()->className(), "QLabel") == 0)
 					continue;
-				tabPair = getFormsWidgetValue(tabChild, dateFormat, separator, listRowSeparator);
+				tabPair = getFormsWidgetValue(tabChild, dateFormat, separator, listColumnSeparator, listRowSeparator);
 				if (tabPair.first) {
 					addTabValue = true;
 					if (!tabValue.isEmpty())
@@ -901,7 +901,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 			foreach (QWidget* widget, wChildren) {
 				if (qstrcmp(widget->metaObject()->className(), "QLabel") == 0)
 					continue;
-				widgetPair = getFormsWidgetValue(widget, dateFormat, separator, listRowSeparator);
+				widgetPair = getFormsWidgetValue(widget, dateFormat, separator, listColumnSeparator, listRowSeparator);
 				if (widgetPair.first) {
 					if (nbResults > 0) {
 						widgetsValue += separator;
@@ -1622,6 +1622,7 @@ void Guid::dialogFinished(int status) {
 				break;
 
 			QString rowValue;
+			QString listColumnSeparator = sender()->property("guid_list_column_separator").toString();
 			QString printColumn = tw->property("guid_list_print_column").toString();
 			QString printMode = tw->property("guid_list_print_values_mode").toString();
 			QString selectionType = tw->property("guid_list_selection_type").toString();
@@ -1652,7 +1653,7 @@ void Guid::dialogFinished(int status) {
 						for (int i = 0; i < tw->columnCount(); ++i) {
 							if (printColumn == "all" || printColumn == QString::number(i + 1)) {
 								if (i > 0)
-									rowValue += ',';
+									rowValue += listColumnSeparator;
 
 								if (i == 0) {
 									if (isChecked)
@@ -1673,7 +1674,7 @@ void Guid::dialogFinished(int status) {
 					for (int i = 0; i < tw->columnCount(); ++i) {
 						if (printColumn == "all" || printColumn == QString::number(i + 1)) {
 							if (i > 0)
-								rowValue += ',';
+								rowValue += listColumnSeparator;
 							rowValue += twi->text(i);
 						}
 					}
@@ -2327,10 +2328,11 @@ QString Guid::printForms() {
 	ValuePair resultPair;
 	QString dateFormat = dialog->property("guid_date_format").toString();
 	QString separator = dialog->property("guid_separator").toString();
+	QString listColumnSeparator = dialog->property("guid_list_column_separator").toString();
 	QString listRowSeparator = dialog->property("guid_list_row_separator").toString();
 	for (int i = 0; i < fl->count(); ++i) {
 		if (QLayoutItem* li = fl->itemAt(i, QFormLayout::FieldRole)) {
-			resultPair = getFormsWidgetValue(li->widget(), dateFormat, separator, listRowSeparator);
+			resultPair = getFormsWidgetValue(li->widget(), dateFormat, separator, listColumnSeparator, listRowSeparator);
 			if (resultPair.first)
 				resultList << resultPair.second;
 		}
@@ -2721,6 +2723,7 @@ char Guid::showForms(const QStringList& args) {
 	NEW_DIALOG // *dlg, *tll
 
 	    dlg->setProperty("guid_separator", "|");
+	dlg->setProperty("guid_list_column_separator", ",");
 	dlg->setProperty("guid_list_row_separator", "~");
 
 	Qt::WindowFlags dlgFlags = Qt::WindowCloseButtonHint;
@@ -4242,10 +4245,16 @@ char Guid::showForms(const QStringList& args) {
 		// --list-values
 		else if (args.at(i) == "--list-values") {
 			next_arg = NEXT_ARG;
-			if (lastWidgetId == "list")
-				lastListGList.val = next_arg.split('|');
-			else
+			if (lastWidgetId == "list") {
+				QString lastListSeparator = "|";
+				if (next_arg.startsWith("sep=") && next_arg.contains('@')) {
+					lastListSeparator = getWidgetSettingQString(next_arg.section('@', 0, 0));
+					next_arg = next_arg.section('@', 1);
+				}
+				lastListGList.val = next_arg.split(lastListSeparator);
+			} else {
 				WARN_UNKNOWN_ARG("--add-list");
+			}
 		}
 
 		// --list-values-from-file
@@ -4790,6 +4799,12 @@ char Guid::showForms(const QStringList& args) {
 			dlg->setProperty("guid_separator", next_arg);
 		}
 
+		// --list-column-separator
+		else if (args.at(i) == "--list-column-separator") {
+			next_arg = NEXT_ARG;
+			dlg->setProperty("guid_list_column_separator", next_arg);
+		}
+
 		// --list-row-separator
 		else if (args.at(i) == "--list-row-separator") {
 			next_arg = NEXT_ARG;
@@ -4906,6 +4921,7 @@ char Guid::showList(const QStringList& args) {
 	GList list = GList();
 	QList<int> hiddenCols;
 	dlg->setProperty("guid_separator", "|");
+	dlg->setProperty("guid_list_column_separator", ",");
 	QFileSystemWatcher* listWatcher = new QFileSystemWatcher(dlg);
 
 	for (int i = 0; i < args.count(); ++i) {
@@ -4937,6 +4953,8 @@ char Guid::showList(const QStringList& args) {
 			tw->setHeaderHidden(true);
 		else if (args.at(i) == "--separator")
 			dlg->setProperty("guid_separator", NEXT_ARG);
+		else if (args.at(i) == "--list-column-separator")
+			dlg->setProperty("guid_list_column_separator", NEXT_ARG);
 		else if (args.at(i) == "--hide-column") {
 			int v = NEXT_ARG.toInt(&ok);
 			if (ok)
