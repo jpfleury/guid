@@ -102,6 +102,10 @@ Help("--cancel-label=TEXT",
      QObject::tr("Set the label of the Cancel button")) <<
 Help("", "") <<
 
+Help("--colors=\"Primary color|Secondary color\"",
+     QObject::tr(R"HEREDOC(Set the primary color (used mainly for borders and selection) and the secondary color
+(used mainly for the background of buttons and on hover) separated with "|". Example:
+--colors="#227BBF|#CCE5F9")HEREDOC")) <<
 Help("--font-antialias=prefer|no|no-subpixel",
      QObject::tr("Set the font antialiasing")) <<
 Help("--font-hinting=default|full|no|vertical",

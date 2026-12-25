@@ -1338,6 +1338,9 @@ Guid::Guid(int& argc, char** argv)
 		QApplication::setFont(appFont);
 	}
 
+	if (!m_colorPrimary.isEmpty())
+		setColors();
+
 	char error = 1;
 	foreach (const QString& arg, args) {
 		if (arg == "--calendar") {
@@ -2591,6 +2594,12 @@ bool Guid::readGeneral(QStringList& args) {
 			m_fontSize = NEXT_ARG.toDouble(&ok);
 			if (!ok || m_fontSize <= 0)
 				return !error("--font-size must be followed by a positive number");
+		} else if (args.at(i) == "--colors") {
+			QStringList colors = NEXT_ARG.split('|');
+			if (colors.count() != 2 || !QColor(colors.at(0)).isValid() || !QColor(colors.at(1)).isValid())
+				return !error("--colors must be followed by the primary color and the secondary color separated with \"|\"");
+			m_colorPrimary = QColor(colors.at(0)).name();
+			m_colorSecondary = QColor(colors.at(1)).name();
 		} else if (args.at(i) == "--font-antialias") {
 			m_fontAntialias = NEXT_ARG;
 			if (!QStringList({ "prefer", "no", "no-subpixel" }).contains(m_fontAntialias))
@@ -2636,6 +2645,23 @@ bool Guid::readGeneral(QStringList& args) {
 	}
 	args = remains;
 	return true;
+}
+
+void Guid::setColors() {
+	QPalette palette = QApplication::palette();
+	palette.setColor(QPalette::Highlight, QColor(m_colorPrimary));
+	palette.setColor(QPalette::HighlightedText, Qt::white);
+	QApplication::setPalette(palette);
+
+	QString style = QString(
+	    "QPushButton {border: 1px solid %1; background-color: %2;}"
+	    "QPushButton:hover:enabled {background-color: %1; color: #ffffff;}"
+	    "QLineEdit:focus, QTextEdit:focus {border: 1px solid %1;}"
+	    "QMenuBar::item:selected, QMenu::item:selected {color: #000000; background-color: %2;}"
+	    "QTabBar::tab:hover:!selected {background-color: %2;}"
+	    "QTreeView::item:selected {color: #ffffff; background-color: %1;}"
+	    "QTreeView::item:hover:!selected {background-color: %2;}");
+	setStyleSheet(style.arg(m_colorPrimary, m_colorSecondary));
 }
 
 void Guid::setSysTrayAction(QString actionId, bool valueToSet) {

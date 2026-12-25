@@ -148,6 +148,7 @@ private:
 	void notifyWhenReady();
 	QString printForms();
 	bool readGeneral(QStringList& args);
+	void setColors();
 	void setSysTrayAction(QString actionId, bool valueToSet);
 	void updateFooterContent(QGroupBox* footer, QString newEntry);
 	void updateLoadingIndicatorContent(QDialog* dlg, QString filePath, bool waitIfEmpty = false);
@@ -201,6 +202,8 @@ private:
 	QString m_cancel;
 	QString m_caption;
 	bool m_closeToSysTray;
+	QString m_colorPrimary;
+	QString m_colorSecondary;
 	QDialog* m_dialog;
 	QString m_fontAntialias;
 	QString m_fontFamily;
