@@ -5674,7 +5674,7 @@ char Guid::showMessage(const QStringList& args, char type) {
 		else if (args.at(i) == "--no-markup")
 			html = false;
 		else if (args.at(i) == "--default-cancel")
-			dlg->setDefaultButton(QMessageBox::Cancel);
+			dlg->setDefaultButton((type == 'q') ? QMessageBox::No : QMessageBox::Cancel);
 		else if (args.at(i) == "--selectable-labels")
 			m_selectableLabel = true;
 		else if (args.at(i).startsWith("--") && args.at(i) != "--info" && args.at(i) != "--question" && args.at(i) != "--warning" && args.at(i) != "--error")
