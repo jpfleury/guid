@@ -355,6 +355,21 @@ guid --forms \
  --add-entry="Field outside the header")HEREDOC")) <<
 Help("", "") <<
 
+// --status-bar
+Help(R"HEREDOC(--status-bar="[backgroundColor=COLOR@][foregroundColor=COLOR@][hideLabel=true@]
+  [stop=true@]Status bar label")HEREDOC",
+     QObject::tr(R"HEREDOC(Add a status bar to the form.
+The status bar is a section without margins (so the background color fills the entire
+dialog width) at the bottom of the dialog, under dialog buttons. It's useful to display
+information (input fields added in the status bar are not parsed for user input). Next
+fields will be added to the status bar unless a new "--status-bar" is added containing
+the variable "stop=true". Example:
+guid --forms \
+ --add-entry="Field outside the status bar" \
+ --status-bar="backgroundColor=#DEDEDE@hideLabel=true" \
+     --add-text="Text added in the status bar")HEREDOC")) <<
+Help("", "") <<
+
 // --group
 Help("--group=\"[addLabel=Group label@][stop=true@]Group name\"",
      QObject::tr(R"HEREDOC(Add a group box (fieldset).

@@ -391,6 +391,11 @@
 				headerLayout->addRow(labelCol1, columnsContainer);                                   \
 			else                                                                                     \
 				headerLayout->addRow(columnsContainer);                                              \
+		} else if (addingToStatusBar) {                                                              \
+			if (!hideCol1Label)                                                                      \
+				statusBarLayout->addRow(labelCol1, columnsContainer);                                \
+			else                                                                                     \
+				statusBarLayout->addRow(columnsContainer);                                           \
 		} else if (!hideCol1Label) {                                                                 \
 			fl->addRow(labelCol1, columnsContainer);                                                 \
 		} else {                                                                                     \
@@ -420,6 +425,8 @@
 		WIDGET->setStyleSheet("QMenuBar {padding-top: 7px; padding-bottom: 7px;}");                  \
 	} else if (addingToHeader) {                                                                     \
 		headerLayout->addRow(WIDGET);                                                                \
+	} else if (addingToStatusBar) {                                                                  \
+		statusBarLayout->addRow(WIDGET);                                                             \
 	} else if (!ws.hideLabel) {                                                                      \
 		fl->addRow(LABEL, WIDGET);                                                                   \
 	} else {                                                                                         \
@@ -2963,6 +2970,12 @@ char Guid::showForms(const QStringList& args) {
 
 	tll->addStretch();
 
+	// 7. Status bar (added to the top-level layout under dialog buttons)
+
+	QWidget* statusBar = NULL;
+	QFormLayout* statusBarLayout = NULL;
+	bool addingToStatusBar = false;
+
 	/**************************************
      * Container: Group
      **************************************/
@@ -3128,6 +3141,7 @@ char Guid::showForms(const QStringList& args) {
 
 			if (!ws.stop) {
 				addingToHeader = true;
+				addingToStatusBar = false;
 				formsSettings.hasHeader = true;
 				header->setVisible(true);
 
@@ -3148,6 +3162,44 @@ char Guid::showForms(const QStringList& args) {
 			}
 
 			lastWidgetVar = "";
+		}
+
+		// --status-bar
+		else if (args.at(i) == "--status-bar") {
+			next_arg = NEXT_ARG;
+			SET_WIDGET_SETTINGS(next_arg)
+
+			if (!lastWidgetVar.isEmpty() && lastWidget) {
+				lastWidget->setProperty("guid_var", lastWidgetVar);
+			}
+
+			if (!ws.stop) {
+				addingToStatusBar = true;
+				addingToHeader = false;
+
+				if (!statusBar) {
+					statusBar = new QWidget();
+					statusBarLayout = new QFormLayout();
+					statusBarLayout->setContentsMargins(wPadding, 3, wPadding, 3);
+					statusBarLayout->setSpacing(3);
+					statusBar->setLayout(statusBarLayout);
+
+					if (!ws.hideLabel)
+						statusBarLayout->addRow(new QLabel(next_arg));
+				}
+
+				QString sbCssRules;
+				if (!ws.backgroundColor.isEmpty())
+					sbCssRules += "background-color: " + ws.backgroundColor + ";";
+				if (!ws.foregroundColor.isEmpty())
+					sbCssRules += "color: " + ws.foregroundColor + ";";
+				if (!sbCssRules.isEmpty())
+					statusBar->setStyleSheet(sbCssRules);
+			} else {
+				addingToStatusBar = false;
+			}
+
+			lastWidgetVar.clear();
 		}
 
 		// --group
@@ -5026,6 +5078,9 @@ char Guid::showForms(const QStringList& args) {
 
 	FINISH_DIALOG(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	btns->setContentsMargins(wPadding, 0, wPadding, wPadding);
+
+	if (statusBar)
+		tll->addWidget(statusBar);
 
 	foreach (QTabWidget* tabBar, dlg->findChildren<QTabWidget*>()) {
 		if (tabBar->currentWidget())
