@@ -479,6 +479,8 @@ Help("", "") <<
 // --add-entry
 Help("--add-entry=\"[hideLabel=true@]Entry label\"",
      QObject::tr("Add a text entry in forms dialog")) <<
+Help("--entry-text=TEXT",
+     QObject::tr("Set the entry text")) <<
 Help("--float=FLOATING_POINT",
      QObject::tr("Floating point input only, preset given value")) <<
 Help("--int=INTEGER",

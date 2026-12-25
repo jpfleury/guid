@@ -3868,6 +3868,15 @@ char Guid::showForms(const QStringList& args) {
          * entry
          ******************************/
 
+		// --entry-text
+		else if (args.at(i) == "--entry-text") {
+			next_arg = NEXT_ARG;
+			if (lastWidgetId == "entry")
+				lastEntry->setText(next_arg);
+			else
+				WARN_UNKNOWN_ARG("--add-entry");
+		}
+
 		// --int
 		else if (args.at(i) == "--int") {
 			next_arg = NEXT_ARG;
