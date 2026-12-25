@@ -1671,7 +1671,7 @@ void Guid::dialogFinished(int status) {
 		if (dlg->inputMode() == QInputDialog::DoubleInput) {
 			qOut << m_prefixOk + QLocale::c().toString(dlg->doubleValue(), 'f', 2) << Qt::endl;
 		} else if (dlg->inputMode() == QInputDialog::IntInput) {
-			qOut << m_prefixOk + dlg->intValue() << Qt::endl;
+			qOut << m_prefixOk + QString::number(dlg->intValue()) << Qt::endl;
 		} else {
 			qOut << m_prefixOk + dlg->textValue() << Qt::endl;
 		}
