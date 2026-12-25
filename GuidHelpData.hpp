@@ -84,6 +84,10 @@ Help("--width=WIDTH",
      QObject::tr("Set the dialog width")) <<
 Help("--height=HEIGHT",
      QObject::tr("Set the dialog height")) <<
+Help("--padding=PADDING",
+     QObject::tr("Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)")) <<
+Help("--spacing=SPACING",
+     QObject::tr("Set the spacing between dialog widgets (same dialogs as \"--padding\")")) <<
 Help("", "") <<
 
 Help("--ok-label=TEXT",

@@ -125,9 +125,13 @@
 	if (args.at(i).startsWith("--") && args.at(i) != _KNOWN_) \
 		qDebug().noquote() << m_prefixErr + "unspecific argument" << args.at(i);
 
-#define NEW_DIALOG              \
-	QDialog* dlg = new QDialog; \
-	QVBoxLayout* tll = new QVBoxLayout(dlg);
+#define NEW_DIALOG                                                           \
+	QDialog* dlg = new QDialog;                                              \
+	QVBoxLayout* tll = new QVBoxLayout(dlg);                                 \
+	if (m_padding >= 0)                                                      \
+		tll->setContentsMargins(m_padding, m_padding, m_padding, m_padding); \
+	if (m_spacing >= 0)                                                      \
+		tll->setSpacing(m_spacing);
 
 #define SHOW_DIALOG                                                 \
 	m_dialog = dlg;                                                 \
@@ -1149,10 +1153,12 @@ Guid::Guid(int& argc, char** argv)
     , m_okCommandToFooter(false)
     , m_okKeepOpen(false)
     , m_okValuesToFooter(false)
+    , m_padding(-1)
     , m_parentWindow(0)
     , m_prefixErr("")
     , m_prefixOk("")
     , m_selectableLabel(false)
+    , m_spacing(-1)
     , m_sysTray(NULL)
     , m_sysTrayMsg(false)
     , m_timeout(0)
@@ -2325,6 +2331,18 @@ bool Guid::readGeneral(QStringList& args) {
 			if (!ok)
 				return !error("--height must be followed by a positive number");
 			m_size.setHeight(h);
+		} else if (args.at(i) == "--padding") {
+			bool ok;
+			const int p = NEXT_ARG.toUInt(&ok);
+			if (!ok)
+				return !error("--padding must be followed by a positive number");
+			m_padding = p;
+		} else if (args.at(i) == "--spacing") {
+			bool ok;
+			const int s = NEXT_ARG.toUInt(&ok);
+			if (!ok)
+				return !error("--spacing must be followed by a positive number");
+			m_spacing = s;
 		} else if (args.at(i) == "--timeout") {
 			bool ok;
 			const int t = NEXT_ARG.toUInt(&ok);
@@ -2680,7 +2698,8 @@ char Guid::showForms(const QStringList& args) {
 	Qt::WindowFlags dlgFlags = Qt::WindowCloseButtonHint;
 	dlg->setWindowFlags(dlgFlags);
 
-	const int wSpacing = 12; // Form widget spacing
+	const int wPadding = (m_padding >= 0) ? m_padding : 12; // Form padding
+	const int wSpacing = (m_spacing >= 0) ? m_spacing : 12; // Form widget spacing
 
 	bool noCancelButton = false;
 
@@ -2699,7 +2718,9 @@ char Guid::showForms(const QStringList& args) {
 
 	QLabel* formLabel = new QLabel(dlg);
 	formLabel->setVisible(false);
-	formLabel->setContentsMargins(wSpacing, wSpacing, wSpacing, 0);
+	// Qt ignores margins when they don't fit in the initial size of the label.
+	formLabel->resize(3 * wPadding, 3 * wPadding);
+	formLabel->setContentsMargins(wPadding, wPadding, wPadding, 0);
 
 	bool formLabelInBold = true;
 
@@ -2721,7 +2742,7 @@ char Guid::showForms(const QStringList& args) {
 	header->setProperty("guid_header_container", true);
 
 	QFormLayout* headerLayout = new QFormLayout();
-	headerLayout->setContentsMargins(wSpacing, wSpacing, wSpacing, wSpacing);
+	headerLayout->setContentsMargins(wPadding, wSpacing, wPadding, wSpacing);
 	headerLayout->setSpacing(wSpacing);
 
 	header->setLayout(headerLayout);
@@ -2734,7 +2755,7 @@ char Guid::showForms(const QStringList& args) {
 	// 4. Form layout
 
 	QFormLayout* fl = new QFormLayout();
-	fl->setContentsMargins(wSpacing, wSpacing, wSpacing, wSpacing);
+	fl->setContentsMargins(wPadding, wPadding, wPadding, wPadding);
 	fl->setSpacing(wSpacing);
 
 	tll->addLayout(fl);
@@ -2742,7 +2763,7 @@ char Guid::showForms(const QStringList& args) {
 	// 5. Footer
 
 	QFormLayout* footerContainerLayout = new QFormLayout();
-	footerContainerLayout->setContentsMargins(wSpacing, 0, wSpacing, wSpacing);
+	footerContainerLayout->setContentsMargins(wPadding, 0, wPadding, wPadding);
 	footerContainerLayout->setSpacing(wSpacing);
 
 	QGroupBox* footer = new QGroupBox(tr("Recent activity"));
@@ -4760,11 +4781,11 @@ char Guid::showForms(const QStringList& args) {
 	}
 
 	if (formsSettings.hasLabel && formsSettings.hasHeader) {
-		formLabel->setContentsMargins(wSpacing, wSpacing, wSpacing, wSpacing);
+		formLabel->setContentsMargins(wPadding, wPadding, wPadding, wSpacing);
 	}
 
 	FINISH_DIALOG(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-	btns->setContentsMargins(wSpacing, 0, wSpacing, wSpacing);
+	btns->setContentsMargins(wPadding, 0, wPadding, wPadding);
 
 	if (noCancelButton)
 		btns->button(QDialogButtonBox::Cancel)->hide();

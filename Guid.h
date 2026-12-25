@@ -190,11 +190,13 @@ private:
 	bool m_okCommandToFooter;
 	bool m_okKeepOpen;
 	bool m_okValuesToFooter;
+	int m_padding;
 	int m_parentWindow;
 	QString m_prefixErr;
 	QString m_prefixOk;
 	bool m_selectableLabel;
 	QSize m_size;
+	int m_spacing;
 	QSystemTrayIcon* m_sysTray;
 	bool m_sysTrayMsg;
 	int m_timeout;
