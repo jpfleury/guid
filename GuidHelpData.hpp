@@ -332,9 +332,9 @@ Help("--underline",
      QObject::tr("Set form label format to underline")) <<
 Help("--small-caps",
      QObject::tr("Set form label rendering to small-caps type")) <<
-Help("--font-family=FAMILY",
+Help("--field-font-family=FAMILY",
      QObject::tr("Set font family for the form label")) <<
-Help("--font-size=SIZE",
+Help("--field-font-size=SIZE",
      QObject::tr("Set font size for the form label")) <<
 Help("--foreground-color=COLOR",
      QObject::tr(R"HEREDOC(Set form label color. Example:
@@ -655,6 +655,10 @@ Help("--field-height=HEIGHT",
      QObject::tr("Set the field height")) <<
 Help("--show-header",
      QObject::tr("Show the columns header")) <<
+Help("--field-font-family=FAMILY",
+     QObject::tr("Set font family")) <<
+Help("--field-font-size=SIZE",
+     QObject::tr("Set font size")) <<
 Help("--sortable",
      QObject::tr("Sort list values when clicking on a column header")) <<
 Help("--hide",
@@ -887,9 +891,9 @@ Help("--underline",
      QObject::tr("Set text format to underline")) <<
 Help("--small-caps",
      QObject::tr("Set text rendering to small-caps type")) <<
-Help("--font-family=FAMILY",
+Help("--field-font-family=FAMILY",
      QObject::tr("Set font family")) <<
-Help("--font-size=SIZE",
+Help("--field-font-size=SIZE",
      QObject::tr("Set font size")) <<
 Help("--foreground-color=COLOR",
      QObject::tr(R"HEREDOC(Set text color. Example:
@@ -968,11 +972,11 @@ Help("--underline",
      QObject::tr("Set text format to underline")) <<
 Help("--small-caps",
      QObject::tr("Set text rendering to small-caps type")) <<
-Help("--font-family=FAMILY",
+Help("--field-font-family=FAMILY",
      QObject::tr("Set font family")) <<
 Help("--font=TEXT",
      QObject::tr("Set the text font")) <<
-Help("--font-size=SIZE",
+Help("--field-font-size=SIZE",
      QObject::tr("Set font size")) <<
 Help("--foreground-color=COLOR",
      QObject::tr(R"HEREDOC(Set text color. Example:

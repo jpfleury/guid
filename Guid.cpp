@@ -4764,12 +4764,13 @@ char Guid::showForms(const QStringList& args) {
 		}
 
 		/******************************
-         * form-label || qr-code || text || text-info
+         * form-label || list || qr-code || text || text-info
          ******************************/
 
-		// --align || --bold || --italics || --underline || --small-caps || --font-family || --font-size ||
+		// --align || --bold || --italics || --underline || --small-caps || --field-font-family || --field-font-size ||
 		// --foreground-color || --background-color
-		else if (args.at(i) == "--align" || args.at(i) == "--bold" || args.at(i) == "--italics" || args.at(i) == "--underline" || args.at(i) == "--small-caps" || args.at(i) == "--font-family" || args.at(i) == "--font-size" || args.at(i) == "--foreground-color" || args.at(i) == "--background-color") {
+		// "--font-family" and "--font-size" are the previous names of "--field-font-family" and "--field-font-size".
+		else if (args.at(i) == "--align" || args.at(i) == "--bold" || args.at(i) == "--italics" || args.at(i) == "--underline" || args.at(i) == "--small-caps" || args.at(i) == "--field-font-family" || args.at(i) == "--field-font-size" || args.at(i) == "--font-family" || args.at(i) == "--font-size" || args.at(i) == "--foreground-color" || args.at(i) == "--background-color") {
 			QLabel* labelToSet = NULL;
 			if (lastWidgetId == "form-label") {
 				labelToSet = formLabel;
@@ -4805,15 +4806,15 @@ char Guid::showForms(const QStringList& args) {
 				} else if (args.at(i) == "--small-caps") {
 					fontToSet.setCapitalization(QFont::SmallCaps);
 					labelToSet->setFont(fontToSet);
-				} else if (args.at(i) == "--font-family") {
+				} else if (args.at(i) == "--field-font-family" || args.at(i) == "--font-family") {
 					next_arg = NEXT_ARG;
 					fontToSet.setFamily(next_arg);
 					labelToSet->setFont(fontToSet);
-				} else if (args.at(i) == "--font-size") {
+				} else if (args.at(i) == "--field-font-size" || args.at(i) == "--font-size") {
 					next_arg = NEXT_ARG;
-					int fontSize = next_arg.toInt(&ok);
-					if (ok) {
-						fontToSet.setPointSize(fontSize);
+					double fontSize = next_arg.toDouble(&ok);
+					if (ok && fontSize > 0) {
+						fontToSet.setPointSizeF(fontSize);
 						labelToSet->setFont(fontToSet);
 					}
 				} else if (args.at(i) == "--foreground-color") {
@@ -4868,13 +4869,13 @@ char Guid::showForms(const QStringList& args) {
 					lastTextInfo->setFontItalic(true);
 				} else if (args.at(i) == "--underline") {
 					lastTextInfo->setFontUnderline(true);
-				} else if (args.at(i) == "--font-family") {
+				} else if (args.at(i) == "--field-font-family" || args.at(i) == "--font-family") {
 					next_arg = NEXT_ARG;
 					lastTextInfo->setFontFamily(next_arg);
-				} else if (args.at(i) == "--font-size") {
+				} else if (args.at(i) == "--field-font-size" || args.at(i) == "--font-size") {
 					next_arg = NEXT_ARG;
-					int fontSize = next_arg.toDouble(&ok);
-					if (ok) {
+					double fontSize = next_arg.toDouble(&ok);
+					if (ok && fontSize > 0) {
 						lastTextInfo->setFontPointSize(fontSize);
 					}
 				} else if (args.at(i) == "--foreground-color") {
@@ -4897,6 +4898,21 @@ char Guid::showForms(const QStringList& args) {
 					color.setNamedColor(backgroundColor);
 					lastTextInfo->setTextBackgroundColor(color);
 				}
+			}
+
+			// list
+			else if (lastWidgetId == "list" && args.at(i).contains("font-")) {
+				QFont lastListFont = lastList->font();
+				if (args.at(i).endsWith("font-family")) {
+					next_arg = NEXT_ARG;
+					lastListFont.setFamily(next_arg);
+				} else {
+					next_arg = NEXT_ARG;
+					double fontSize = next_arg.toDouble(&ok);
+					if (ok && fontSize > 0)
+						lastListFont.setPointSizeF(fontSize);
+				}
+				lastList->setFont(lastListFont);
 			}
 
 			// qr-code
