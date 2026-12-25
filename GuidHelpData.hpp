@@ -601,6 +601,8 @@ Help("--field-height=HEIGHT",
      QObject::tr("Set the field height")) <<
 Help("--show-header",
      QObject::tr("Show the columns header")) <<
+Help("--sortable",
+     QObject::tr("Sort list values when clicking on a column header")) <<
 Help("--hide",
      QObject::tr(R"HEREDOC(Hide the widget but retain its size in the dialog.
 Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,

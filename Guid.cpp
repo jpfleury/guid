@@ -692,6 +692,12 @@ static void buildFormsList(QTreeWidget** tree, GList& list, QStringList& columns
 	if (roColumnNumber >= 0 && roColumnNumber < columns.count())
 		tw->setItemDelegateForColumn(roColumnNumber, new ReadOnlyColumn(tw));
 
+	if (tw->property("guid_list_sortable").toBool()) {
+		// Keep the original order until the user clicks on a column header.
+		tw->header()->setSortIndicator(-1, Qt::AscendingOrder);
+		tw->setSortingEnabled(true);
+	}
+
 	list = GList();
 	columns.clear();
 	showHeader = false;
@@ -2095,6 +2101,8 @@ void Guid::updateList(QString filePath) {
 		if (propMonitorFile && propFilePath == filePath) {
 			int columnCount = tw->columnCount();
 			Qt::ItemFlags flags = tw->topLevelItem(0)->flags();
+			bool sortingEnabled = tw->isSortingEnabled();
+			tw->setSortingEnabled(false);
 			tw->clear();
 
 			QString fileArg = "";
@@ -2146,6 +2154,8 @@ void Guid::updateList(QString filePath) {
 			for (int i = 0; i < columnCount; ++i) {
 				tw->resizeColumnToContents(i);
 			}
+
+			tw->setSortingEnabled(sortingEnabled);
 		}
 	}
 }
@@ -3697,6 +3707,7 @@ char Guid::showForms(const QStringList& args) {
 			lastList->setProperty("guid_list_selection_type", "");
 			lastList->setProperty("guid_list_print_column", "1");
 			lastList->setProperty("guid_list_read_only_column", -1);
+			lastList->setProperty("guid_list_sortable", false);
 			lastList->setProperty("guid_list_exclude_from_output", false);
 			lastList->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
 			lastList->header()->setStretchLastSection(true);
@@ -4280,6 +4291,14 @@ char Guid::showForms(const QStringList& args) {
 			} else {
 				WARN_UNKNOWN_ARG("--add-list");
 			}
+		}
+
+		// --sortable
+		else if (args.at(i) == "--sortable") {
+			if (lastWidgetId == "list")
+				lastList->setProperty("guid_list_sortable", true);
+			else
+				WARN_UNKNOWN_ARG("--add-list");
 		}
 
 		// --show-header
