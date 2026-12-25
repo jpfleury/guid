@@ -1233,6 +1233,10 @@ Guid::Guid(int& argc, char** argv)
 	}
 
 	if (error) {
+		if (m_type == Invalid) {
+			QOUT_ERR
+			qOutErr << m_prefixErr + "you must specify a dialog type. See \"guid --help\" for details." << Qt::endl;
+		}
 		QMetaObject::invokeMethod(this, "exitGuid", Qt::QueuedConnection, Q_ARG(int, 2));
 		return;
 	}
