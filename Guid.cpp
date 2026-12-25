@@ -234,8 +234,12 @@
 			ws.hideLabel = getWidgetSettingBool(setting);             \
 		else if (setting.startsWith("image="))                        \
 			ws.image = getWidgetSettingQString(setting);              \
+		else if (setting.startsWith("imageChecked="))                 \
+			ws.imageChecked = getWidgetSettingQString(setting);       \
 		else if (setting.startsWith("imageHeight="))                  \
 			ws.imageHeight = getWidgetSettingInt(setting);            \
+		else if (setting.startsWith("imageUnchecked="))               \
+			ws.imageUnchecked = getWidgetSettingQString(setting);     \
 		else if (setting.startsWith("imageWidth="))                   \
 			ws.imageWidth = getWidgetSettingInt(setting);             \
 		else if (setting.startsWith("keepOpen="))                     \
@@ -3271,6 +3275,14 @@ char Guid::showForms(const QStringList& args) {
 			lastCheckbox = new QCheckBox(next_arg, dlg);
 			lastWidget = lastCheckbox;
 			lastCheckboxLabel = new QLabel(ws.addLabel);
+
+			QString lastCheckboxCss = "";
+			if (ws.imageChecked.startsWith(":/") || QFile::exists(ws.imageChecked))
+				lastCheckboxCss += "QCheckBox::indicator:checked {image: url(\"" + ws.imageChecked + "\");}";
+			if (ws.imageUnchecked.startsWith(":/") || QFile::exists(ws.imageUnchecked))
+				lastCheckboxCss += "QCheckBox::indicator:unchecked {image: url(\"" + ws.imageUnchecked + "\");}";
+			if (!lastCheckboxCss.isEmpty())
+				lastCheckbox->setStyleSheet(lastCheckboxCss);
 
 			lastCheckbox->setProperty("guid_checkbox_default", "unchecked");
 			lastCheckbox->setProperty("guid_hide", false);

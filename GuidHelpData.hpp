@@ -453,8 +453,11 @@ Help("--var=NAME",
 Help("", "") <<
 
 // --add-checkbox
-Help("--add-checkbox=\"[addLabel=Checkbox label@]Checkbox text\"",
-     QObject::tr("Add a checkbox in forms dialog")) <<
+Help(R"HEREDOC(--add-checkbox="[addLabel=Checkbox label@][imageChecked=Path to image@]
+        [imageUnchecked=Path to image@]Checkbox text")HEREDOC",
+     QObject::tr(R"HEREDOC(Add a checkbox in forms dialog.
+To replace default images, add the variables "imageChecked=Path to image" and
+"imageUnchecked=Path to image".)HEREDOC")) <<
 Help("--checked",
      QObject::tr("Make the checkbox checked by default")) <<
 Help("--hide",
