@@ -202,7 +202,9 @@ private:
 	QString m_caption;
 	bool m_closeToSysTray;
 	QDialog* m_dialog;
+	QString m_fontAntialias;
 	QString m_fontFamily;
+	QString m_fontHinting;
 	double m_fontSize;
 	bool m_hasTimeout;
 	bool m_helpMission;

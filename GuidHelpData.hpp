@@ -102,6 +102,12 @@ Help("--cancel-label=TEXT",
      QObject::tr("Set the label of the Cancel button")) <<
 Help("", "") <<
 
+Help("--font-antialias=prefer|no|no-subpixel",
+     QObject::tr("Set the font antialiasing")) <<
+Help("--font-hinting=default|full|no|vertical",
+     QObject::tr("Set the font hinting level")) <<
+Help("", "") <<
+
 Help("--timeout=TIMEOUT",
      QObject::tr("Set dialog timeout in seconds")) <<
 Help("--always-on-top",

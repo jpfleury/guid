@@ -1314,12 +1314,27 @@ Guid::Guid(int& argc, char** argv)
 	if (!readGeneral(args))
 		return;
 
-	if (!m_fontFamily.isEmpty() || m_fontSize > 0) {
+	if (!m_fontFamily.isEmpty() || m_fontSize > 0 || !m_fontAntialias.isEmpty() || !m_fontHinting.isEmpty()) {
 		QFont appFont = QApplication::font();
 		if (!m_fontFamily.isEmpty())
 			appFont.setFamily(m_fontFamily);
 		if (m_fontSize > 0)
 			appFont.setPointSizeF(m_fontSize);
+
+		if (m_fontAntialias == "prefer")
+			appFont.setStyleStrategy(QFont::PreferAntialias);
+		else if (m_fontAntialias == "no")
+			appFont.setStyleStrategy(QFont::NoAntialias);
+		else if (m_fontAntialias == "no-subpixel")
+			appFont.setStyleStrategy(QFont::NoSubpixelAntialias);
+
+		if (m_fontHinting == "full")
+			appFont.setHintingPreference(QFont::PreferFullHinting);
+		else if (m_fontHinting == "no")
+			appFont.setHintingPreference(QFont::PreferNoHinting);
+		else if (m_fontHinting == "vertical")
+			appFont.setHintingPreference(QFont::PreferVerticalHinting);
+
 		QApplication::setFont(appFont);
 	}
 
@@ -2576,6 +2591,14 @@ bool Guid::readGeneral(QStringList& args) {
 			m_fontSize = NEXT_ARG.toDouble(&ok);
 			if (!ok || m_fontSize <= 0)
 				return !error("--font-size must be followed by a positive number");
+		} else if (args.at(i) == "--font-antialias") {
+			m_fontAntialias = NEXT_ARG;
+			if (!QStringList({ "prefer", "no", "no-subpixel" }).contains(m_fontAntialias))
+				return !error("--font-antialias must be followed by \"prefer\", \"no\" or \"no-subpixel\"");
+		} else if (args.at(i) == "--font-hinting") {
+			m_fontHinting = NEXT_ARG;
+			if (!QStringList({ "default", "full", "no", "vertical" }).contains(m_fontHinting))
+				return !error("--font-hinting must be followed by \"default\", \"full\", \"no\" or \"vertical\"");
 		} else if (args.at(i) == "--timeout") {
 			bool ok;
 			const int t = NEXT_ARG.toUInt(&ok);
