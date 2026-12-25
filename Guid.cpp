@@ -564,6 +564,16 @@ public:
 		content->setAutoFillBackground(false);
 		viewport()->setAutoFillBackground(false);
 
+		// The default scroll bar is hard to see on the dialog background, above all when the form is long.
+		verticalScrollBar()->setStyleSheet(QString("QScrollBar:vertical {background: %1; border: none; margin: 0; width: %2px;}"
+		                                           "QScrollBar::handle:vertical {background: %3; border-radius: 4px; margin: 2px; min-height: 48px;}"
+		                                           "QScrollBar::handle:vertical:hover, QScrollBar::handle:vertical:pressed {background: %4;}"
+		                                           "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {height: 0;}"
+		                                           "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {background: none;}")
+		        .arg(blendedColor(0.12))
+		        .arg(style()->pixelMetric(QStyle::PM_ScrollBarExtent))
+		        .arg(blendedColor(0.5), blendedColor(0.7)));
+
 		// The mouse wheel must scroll the form without changing the values under the pointer.
 		foreach (QWidget* w, content->findChildren<QWidget*>()) {
 			if (qobject_cast<QComboBox*>(w) || qobject_cast<QAbstractSpinBox*>(w) || qobject_cast<QAbstractSlider*>(w) || qobject_cast<QTabBar*>(w)) {
@@ -593,6 +603,17 @@ public:
 		size.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
 		size.setHeight(qMin(size.height(), 100));
 		return size;
+	}
+
+private:
+	// Mix of the background and text colors, to follow light and dark themes.
+	QString blendedColor(qreal textRatio) const {
+		QColor background = palette().color(QPalette::Window);
+		QColor text = palette().color(QPalette::WindowText);
+		return QColor::fromRgbF(background.redF() * (1 - textRatio) + text.redF() * textRatio,
+		    background.greenF() * (1 - textRatio) + text.greenF() * textRatio,
+		    background.blueF() * (1 - textRatio) + text.blueF() * textRatio)
+		    .name();
 	}
 
 protected:
