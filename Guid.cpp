@@ -2080,7 +2080,7 @@ void Guid::printFormsAfterOKClick() {
 void Guid::printInteger(int v) {
 	QOUT
 	        qOut
-	    << m_prefixOk + QString::number(v);
+	    << m_prefixOk + QString::number(v) << Qt::endl;
 }
 
 void Guid::quitDialog() {
