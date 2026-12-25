@@ -5723,10 +5723,11 @@ char Guid::showPassword(const QStringList& args) {
 	QString prompt = tr("Enter password");
 	for (int i = 0; i < args.count(); ++i) {
 		if (args.at(i) == "--username") {
-			tll->addWidget(new QLabel(tr("Enter username"), dlg));
-			tll->addWidget(username = new QLineEdit(dlg));
-			username->setObjectName("guid_username");
-			break;
+			if (!username) {
+				tll->addWidget(new QLabel(tr("Enter username"), dlg));
+				tll->addWidget(username = new QLineEdit(dlg));
+				username->setObjectName("guid_username");
+			}
 		} else if (args.at(i) == "--prompt") {
 			prompt = NEXT_ARG;
 		} else {
