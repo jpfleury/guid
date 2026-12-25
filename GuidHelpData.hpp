@@ -1104,7 +1104,8 @@ Help("--forms-date-format=PATTERN",
 Help("--forms-align=left|center|right",
      QObject::tr("Set label alignment for the entire form")) <<
 Help("--separator=SEPARATOR",
-     QObject::tr("Set output separator character")) <<
+     QObject::tr(R"HEREDOC(Set output separator character (default is "|").
+If a value typed by the user contains the separator, a warning is printed to stderr.)HEREDOC")) <<
 Help("--comment=COMMENT",
      QObject::tr(R"HEREDOC(Add comment for convenience in the command line arguments.
 It'll be ignored when parsing arguments. Example:

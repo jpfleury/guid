@@ -2528,6 +2528,7 @@ void Guid::notifyWhenReady() {
 }
 
 QString Guid::printForms() {
+	QOUT_ERR
 	QOUT QFileDialog* dialog = static_cast<QFileDialog*>(m_dialog);
 	QList<QFormLayout*> layouts = dialog->findChildren<QFormLayout*>();
 	// We skip the first layout used for the top menu.
@@ -2545,6 +2546,22 @@ QString Guid::printForms() {
 				resultList << resultPair.second;
 		}
 	}
+
+	// The output can't be parsed reliably if a value contains the separator.
+	QStringList values;
+	foreach (QLineEdit* entry, dialog->findChildren<QLineEdit*>()) {
+		if (!entry->parent()->property("guid_file_sel_container").toBool())
+			values << entry->text();
+	}
+	foreach (QTextEdit* textEntry, dialog->findChildren<QTextEdit*>()) {
+		if (!textEntry->isReadOnly())
+			values << textEntry->toPlainText();
+	}
+	foreach (QComboBox* combo, dialog->findChildren<QComboBox*>())
+		values << combo->currentText();
+	if (!separator.isEmpty() && !values.filter(separator).isEmpty())
+		qOutErr << m_prefixErr + "a value contains the output separator. Another one can be set with --separator." << Qt::endl;
+
 	QString result = m_prefixOk + resultList.join(separator);
 	qOut << result << Qt::endl;
 	return result;
