@@ -43,6 +43,7 @@
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QIcon>
+#include <QImageReader>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QLocale>
@@ -1267,6 +1268,7 @@ Guid::Guid(int& argc, char** argv)
     , m_alwaysOnTop(false)
     , m_closeToSysTray(false)
     , m_dialog(NULL)
+    , m_hasTimeout(false)
     , m_modal(false)
     , m_noFocus(false)
     , m_noTaskbar(false)
@@ -1328,6 +1330,9 @@ Guid::Guid(int& argc, char** argv)
 		} else if (arg == "--file-selection") {
 			m_type = FileSelection;
 			error = showFileSelection(args);
+		} else if (arg == "--image") {
+			m_type = Image;
+			error = showImage(args);
 		} else if (arg == "--list") {
 			m_type = List;
 			error = showList(args);
@@ -1423,7 +1428,7 @@ void Guid::printHelp(const QString& category) {
 
 	QStringList helpGeneralCats = { "help", "misc", "general", "application" };
 	QStringList helpWidgetCats = { "calendar", "color-selection", "entry", "error", "file-selection",
-		"font-selection", "forms", "info", "list", "notification", "password",
+		"font-selection", "forms", "image", "info", "list", "notification", "password",
 		"progress", "scale", "text-info", "warning" };
 	QStringList helpCatsToDisplay = helpGeneralCats;
 
@@ -1622,6 +1627,7 @@ void Guid::dialogFinished(int status) {
 	case Error:
 	case Progress:
 	case Notification:
+	case Image:
 		break;
 	case Calendar: {
 		QString dateFormat = sender()->property("guid_date_format").toString();
@@ -1823,6 +1829,17 @@ void Guid::finishProgress() {
 		if (QPushButton* btn = dlg->findChild<QPushButton*>())
 			btn->show();
 	}
+}
+
+void Guid::imageMenu(const QPoint& pos) {
+	QMenu* menu = new QMenu();
+
+	QAction* actionClose = new QAction(tr("Close"), menu);
+	actionClose->setIcon(QApplication::style()->standardIcon(QStyle::SP_DialogCloseButton));
+	connect(actionClose, SIGNAL(triggered()), this, SLOT(quitDialog()));
+
+	menu->addAction(actionClose);
+	menu->exec(static_cast<QWidget*>(sender())->mapToGlobal(pos));
 }
 
 void Guid::listMenu(const QPoint& pos) {
@@ -2541,6 +2558,7 @@ bool Guid::readGeneral(QStringList& args) {
 			const int t = NEXT_ARG.toUInt(&ok);
 			if (!ok)
 				return !error("--timeout must be followed by a positive number");
+			m_hasTimeout = true;
 			QTimer::singleShot(t * 1000, this, SLOT(quitDialog()));
 		} else if (args.at(i) == "--ok-label") {
 			m_ok = NEXT_ARG;
@@ -5230,6 +5248,69 @@ char Guid::showForms(const QStringList& args) {
 
 	SHOW_DIALOG
 
+	return 0;
+}
+
+char Guid::showImage(const QStringList& args) {
+	NEW_DIALOG
+
+	if (m_padding < 0)
+		tll->setContentsMargins(0, 0, 0, 0);
+
+	QString filename;
+	QString closingFile;
+	bool animated = false;
+
+	for (int i = 0; i < args.count(); ++i) {
+		if (args.at(i) == "--filename") {
+			filename = NEXT_ARG;
+		} else if (args.at(i) == "--closing-file") {
+			closingFile = NEXT_ARG;
+		} else if (args.at(i) == "--animated") {
+			animated = true;
+		} else {
+			WARN_UNKNOWN_ARG("--image")
+		}
+	}
+
+	if (!QFile::exists(closingFile) && !m_hasTimeout)
+		return !error("--closing-file (path to an existing file) or --timeout must be specified in order to be able to close the dialog");
+
+	QSize imageSize = QImageReader(filename).size();
+	if (imageSize.isEmpty())
+		return !error("--filename must be followed by the path to an image");
+
+	// Proportions are kept.
+	if (m_size.width() > 0 && m_size.height() > 0)
+		imageSize.scale(m_size, Qt::KeepAspectRatio);
+	else if (m_size.width() > 0)
+		imageSize.scale(m_size.width(), QWIDGETSIZE_MAX, Qt::KeepAspectRatio);
+	else if (m_size.height() > 0)
+		imageSize.scale(QWIDGETSIZE_MAX, m_size.height(), Qt::KeepAspectRatio);
+	m_size = QSize();
+
+	QLabel* image = new QLabel(dlg);
+	if (animated) {
+		QMovie* movie = new QMovie(filename, QByteArray(), image);
+		movie->setScaledSize(imageSize);
+		image->setMovie(movie);
+		movie->start();
+	} else {
+		image->setPixmap(QPixmap(filename).scaled(imageSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+	}
+	tll->addWidget(image);
+
+	image->setContextMenuPolicy(Qt::CustomContextMenu);
+	connect(image, SIGNAL(customContextMenuRequested(const QPoint&)), SLOT(imageMenu(const QPoint&)));
+
+	if (QFile::exists(closingFile)) {
+		QFileSystemWatcher* closingFileWatcher = new QFileSystemWatcher(dlg);
+		closingFileWatcher->addPath(closingFile);
+		connect(closingFileWatcher, SIGNAL(fileChanged(QString)), this, SLOT(quitDialog()));
+	}
+
+	dlg->setWindowFlags(dlg->windowFlags() | Qt::FramelessWindowHint);
+	SHOW_DIALOG
 	return 0;
 }
 

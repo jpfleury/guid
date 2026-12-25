@@ -122,6 +122,7 @@ public:
 		Error,
 		Info,
 		FileSelection,
+		Image,
 		List,
 		Notification,
 		Progress,
@@ -160,6 +161,7 @@ private:
 	char showFileSelection(const QStringList& args);
 	char showFontSelection(const QStringList& args);
 	char showForms(const QStringList& args);
+	char showImage(const QStringList& args);
 	char showList(const QStringList& args);
 	char showMessage(const QStringList& args, char type);
 	char showNotification(const QStringList& args);
@@ -176,6 +178,7 @@ private slots:
 	void dialogFinished(int status);
 	void exitGuid(int exitCode = 0, bool minimize = false);
 	void finishProgress();
+	void imageMenu(const QPoint& pos);
 	void listMenu(const QPoint& pos);
 	void minimizeDialog();
 	void printFormsAfterOKClick();
@@ -199,6 +202,7 @@ private:
 	QString m_caption;
 	bool m_closeToSysTray;
 	QDialog* m_dialog;
+	bool m_hasTimeout;
 	bool m_helpMission;
 	QString m_icon;
 	bool m_modal;

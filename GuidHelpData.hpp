@@ -40,6 +40,8 @@ Help("--help-file-selection",
      QObject::tr("Show file selection options")) <<
 Help("--help-forms",
      QObject::tr("Show forms dialog options")) <<
+Help("--help-image",
+     QObject::tr("Show image dialog options")) <<
 Help("--help-info",
      QObject::tr("Show info dialog options")) <<
 Help("--help-list",
@@ -138,6 +140,8 @@ Help("--font-selection",
      QObject::tr("Display font selection dialog")) <<
 Help("--forms",
      QObject::tr("Display forms dialog")) <<
+Help("--image",
+     QObject::tr("Display image dialog")) <<
 Help("--info",
      QObject::tr("Display info dialog")) <<
 Help("--list",
@@ -1090,6 +1094,22 @@ guid --forms \
  --tab="stop=true" \
  --comment="--------------- SCALE ---------------" \
  --add-scale="Field outside the tab bar" --step=5)HEREDOC")));
+
+/******************************
+ * image
+ ******************************/
+
+helpDict["image"] = CategoryHelp(QObject::tr("Image options"), HelpList() <<
+Help("--filename=\"Path to image\"",
+     QObject::tr(R"HEREDOC(Set the path to the image to be displayed. Size can be set with "--width" and "--height"
+(proportions are kept). A right-click on the image displays a menu allowing to close it.)HEREDOC")) <<
+Help("--animated",
+     QObject::tr("Set the image as animated")) <<
+Help("--closing-file=\"Path to file\"",
+     QObject::tr(R"HEREDOC(File to monitor in order to know when the dialog must be closed.
+Mandatory if "--timeout" is not specified. The dialog is closed when the file changes.)HEREDOC")) <<
+Help("--timeout=TIMEOUT",
+     QObject::tr("Set dialog timeout in seconds")));
 
 /******************************
  * info
