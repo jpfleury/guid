@@ -908,7 +908,7 @@ static ValuePair getFormsWidgetValue(const QWidget* w, const QString& dateFormat
 		return ValuePair(true, var + QString::number(t->value()));
 	}
 	else IF_IS(QDoubleSpinBox) {
-		return ValuePair(true, var + QString::number(t->value()));
+		return ValuePair(true, var + QString::number(t->value(), 'f', QLocale::FloatingPointShortest));
 	}
 	else IF_IS(QTabWidget) {
 		QString tabsValue = NULL;
