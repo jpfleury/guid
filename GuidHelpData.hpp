@@ -520,8 +520,8 @@ guid --forms \
  --combo-values-from-file="defaultIndex=1@monitor=true@C:\\Path\\to\\file.txt")HEREDOC")) <<
 Help("--editable",
      QObject::tr("Allow the user to edit combo values")) <<
-Help("--field-width=WIDTH",
-     QObject::tr("Set the field width")) <<
+Help("--field-width=WIDTH|auto",
+     QObject::tr("Set the field width (\"auto\" for the width of the longest value)")) <<
 Help("--hide",
      QObject::tr(R"HEREDOC(Hide the widget but retain its size in the dialog.
 Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,

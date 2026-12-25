@@ -4658,7 +4658,12 @@ char Guid::showForms(const QStringList& args) {
 			} else if (lastWidgetId == "double-spin-box") {
 				lastDoubleSpinBox->setFixedWidth(next_arg.toInt());
 			} else if (lastWidgetId == "combo") {
-				lastCombo->setFixedWidth(next_arg.toInt());
+				if (next_arg == "auto") {
+					lastCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+					lastCombo->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+				} else {
+					lastCombo->setFixedWidth(next_arg.toInt());
+				}
 			} else if (lastWidgetId == "list") {
 				lastList->setFixedWidth(next_arg.toInt());
 			} else if (lastWidgetId == "text-browser") {

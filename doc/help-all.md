@@ -476,8 +476,8 @@ The list of variables supported is displayed at the beginning of each widget sec
 			--combo-values-from-file="defaultIndex=1@monitor=true@C:\\Path\\to\\file.txt"
 --editable
 	Allow the user to edit combo values
---field-width=WIDTH
-	Set the field width
+--field-width=WIDTH|auto
+	Set the field width ("auto" for the width of the longest value)
 --hide
 	Hide the widget but retain its size in the dialog.
 	Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,
