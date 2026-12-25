@@ -76,6 +76,7 @@
 #include <QTimerEvent>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QtMath>
 
 #if QT_VERSION >= 0x050000
 // this is to hack access to the --title parameter in Qt5
@@ -1367,12 +1368,12 @@ static void setTextInfo(QTextEdit* textInfo, bool waitIfEmpty = false) {
 			textInfo->setText(content);
 	}
 
-	QFont defaultFont = textInfo->document()->defaultFont();
-	QFontMetrics fontMetrics = QFontMetrics(defaultFont);
-	QSize size = fontMetrics.size(0, textInfo->toPlainText());
-	qreal documentMargin = textInfo->document()->documentMargin();
+	// The height is computed on a copy, without line wrapping, because the field width isn't known yet.
+	QScopedPointer<QTextDocument> document(textInfo->document()->clone());
+	document->setDefaultFont(textInfo->document()->defaultFont());
+	document->setTextWidth(-1);
 	QMargins contentsMargins = textInfo->contentsMargins();
-	int currentHeight = size.height() + contentsMargins.top() + contentsMargins.bottom() + documentMargin * 2;
+	int currentHeight = qCeil(document->size().height()) + contentsMargins.top() + contentsMargins.bottom();
 
 	if (!isUrl && format != "html")
 		textInfo->setMaximumHeight(currentHeight);
