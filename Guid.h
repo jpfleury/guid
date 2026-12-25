@@ -71,7 +71,11 @@ struct WidgetSettings {
 	QString image = "";
 	bool keepOpen = false;
 	bool mark = false;
+	int monitorCol = 0;
+	QString monitorColSep = "";
 	bool monitorFile = false;
+	QString monitorFilePath = "";
+	int monitorLine = 0;
 	QString monitorMarkerFile1 = "";
 	QString monitorMarkerFile2 = "";
 	QString monitorMarkerFile3 = "";
@@ -131,7 +135,7 @@ public:
 
 private:
 	// Misc.
-	void createQRCode(QLabel* label, QString text, int size, QString errCorrLevel);
+	void createQRCode(QLabel* label, bool waitIfEmpty = false);
 	bool error(const QString message);
 	QString labelText(const QString& s) const; // m_zenity requires \n and \t interpretation in html.
 	void listenToStdIn();
@@ -178,6 +182,7 @@ private slots:
 	void updateCombo(QString filePath);
 	void updateFooter(QString filePath);
 	void updateList(QString filePath);
+	void updateQRCode(QString filePath);
 	void updateText(QString filePath);
 	void updateTextInfo(QString filePath);
 

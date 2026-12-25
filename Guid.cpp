@@ -239,6 +239,14 @@
 			ws.mark = getWidgetSettingBool(setting);                  \
 		else if (setting.startsWith("monitor="))                      \
 			ws.monitorFile = getWidgetSettingBool(setting);           \
+		else if (setting.startsWith("monitorCol="))                   \
+			ws.monitorCol = getWidgetSettingInt(setting);             \
+		else if (setting.startsWith("monitorColSep="))                \
+			ws.monitorColSep = getWidgetSettingQString(setting);      \
+		else if (setting.startsWith("monitorFilePath="))              \
+			ws.monitorFilePath = getWidgetSettingQString(setting);    \
+		else if (setting.startsWith("monitorLine="))                  \
+			ws.monitorLine = getWidgetSettingInt(setting);            \
 		else if (setting.startsWith("monitorMarkerFile1="))           \
 			ws.monitorMarkerFile1 = getWidgetSettingQString(setting); \
 		else if (setting.startsWith("monitorMarkerFile2="))           \
@@ -2228,6 +2236,19 @@ void Guid::updateList(QString filePath) {
 	}
 }
 
+void Guid::updateQRCode(QString filePath) {
+	bool pathExists = pathTester(filePath);
+	if (!pathExists)
+		return;
+	QFileSystemWatcher* watcher = static_cast<QFileSystemWatcher*>(sender());
+	watcher->addPath(filePath);
+
+	foreach (QLabel* l, watcher->parent()->findChildren<QLabel*>()) {
+		if (l->property("guid_qr_code_file_path").toString() == filePath)
+			createQRCode(l, true);
+	}
+}
+
 void Guid::updateText(QString filePath) {
 	bool pathExists = pathTester(filePath);
 	if (!pathExists)
@@ -2265,7 +2286,23 @@ void Guid::updateTextInfo(QString filePath) {
  * private (1 of 2): misc.
  ******************************************************************************/
 
-void Guid::createQRCode(QLabel* label, QString text, int size, QString errCorrLevel) {
+void Guid::createQRCode(QLabel* label, bool waitIfEmpty) {
+	QString text = label->property("guid_qr_code_text").toString();
+	QString filePath = label->property("guid_qr_code_file_path").toString();
+	if (QFile::exists(filePath)) {
+		text = getFileContent(filePath, waitIfEmpty);
+
+		int line = label->property("guid_qr_code_line").toInt();
+		if (line > 0)
+			text = text.section('\n', line - 1, line - 1).remove('\r');
+
+		int col = label->property("guid_qr_code_col").toInt();
+		QString colSep = label->property("guid_qr_code_col_sep").toString();
+		if (col > 0 && !colSep.isEmpty())
+			text = text.section(colSep, col - 1, col - 1);
+	}
+
+	QString errCorrLevel = label->property("guid_qr_code_err_corr_level").toString();
 	qrcodegen::QrCode::Ecc ecc = qrcodegen::QrCode::Ecc::HIGH;
 	if (errCorrLevel == "low")
 		ecc = qrcodegen::QrCode::Ecc::LOW;
@@ -2274,18 +2311,25 @@ void Guid::createQRCode(QLabel* label, QString text, int size, QString errCorrLe
 	else if (errCorrLevel == "quartile")
 		ecc = qrcodegen::QrCode::Ecc::QUARTILE;
 
-	qrcodegen::QrCode qrCode = qrcodegen::QrCode::encodeText(text.toUtf8().data(), ecc);
-	qint32 qrCodeSize = qrCode.getSize();
-	QImage qrCodeImage(qrCodeSize, qrCodeSize, QImage::Format_RGB32);
-	QRgb colorBlack = qRgb(0, 0, 0);
-	QRgb colorWhite = qRgb(255, 255, 255);
-	for (int y = 0; y < qrCodeSize; ++y) {
-		for (int x = 0; x < qrCodeSize; ++x) {
-			qrCodeImage.setPixel(x, y, qrCode.getModule(x, y) ? colorBlack : colorWhite);
+	try {
+		qrcodegen::QrCode qrCode = qrcodegen::QrCode::encodeText(text.toUtf8().data(), ecc);
+		qint32 qrCodeSize = qrCode.getSize();
+		QImage qrCodeImage(qrCodeSize, qrCodeSize, QImage::Format_RGB32);
+		QRgb colorBlack = qRgb(0, 0, 0);
+		QRgb colorWhite = qRgb(255, 255, 255);
+		for (int y = 0; y < qrCodeSize; ++y) {
+			for (int x = 0; x < qrCodeSize; ++x) {
+				qrCodeImage.setPixel(x, y, qrCode.getModule(x, y) ? colorBlack : colorWhite);
+			}
 		}
+		int size = label->property("guid_qr_code_size").toInt();
+		int imageSize = (size > 0) ? size : 256;
+		label->setPixmap(QPixmap::fromImage(qrCodeImage.scaled(imageSize, imageSize, Qt::KeepAspectRatio, Qt::FastTransformation), Qt::MonoOnly));
+	} catch (const qrcodegen::data_too_long&) {
+		QOUT_ERR
+		qOutErr << m_prefixErr + "the text is too long to generate a QR code" << Qt::endl;
+		label->setPixmap(QPixmap());
 	}
-	int imageSize = (size > 0) ? size : 256;
-	label->setPixmap(QPixmap::fromImage(qrCodeImage.scaled(imageSize, imageSize, Qt::KeepAspectRatio, Qt::FastTransformation), Qt::MonoOnly));
 }
 
 bool Guid::error(const QString message) {
@@ -3000,6 +3044,7 @@ char Guid::showForms(const QStringList& args) {
 
 	QLabel* lastQRCodeContainer = NULL;
 	QLabel* lastQRCodeLabel = NULL;
+	QFileSystemWatcher* qrCodeWatcher = new QFileSystemWatcher(dlg);
 
 	// scale
 
@@ -3854,7 +3899,20 @@ char Guid::showForms(const QStringList& args) {
 			if (ws.addLabel.isEmpty())
 				ws.hideLabel = true;
 
-			createQRCode(lastQRCodeContainer, next_arg, ws.size, ws.errCorrLevel);
+			lastQRCodeContainer->setProperty("guid_qr_code_text", next_arg);
+			lastQRCodeContainer->setProperty("guid_qr_code_size", ws.size);
+			lastQRCodeContainer->setProperty("guid_qr_code_err_corr_level", ws.errCorrLevel);
+			lastQRCodeContainer->setProperty("guid_qr_code_file_path", ws.monitorFilePath);
+			lastQRCodeContainer->setProperty("guid_qr_code_line", ws.monitorLine);
+			lastQRCodeContainer->setProperty("guid_qr_code_col", ws.monitorCol);
+			lastQRCodeContainer->setProperty("guid_qr_code_col_sep", ws.monitorColSep);
+
+			if (QFile::exists(ws.monitorFilePath)) {
+				qrCodeWatcher->addPath(ws.monitorFilePath);
+				connect(qrCodeWatcher, SIGNAL(fileChanged(QString)), this, SLOT(updateQRCode(QString)), Qt::UniqueConnection);
+			}
+
+			createQRCode(lastQRCodeContainer);
 
 			ADD_WIDGET_TO_FORM(lastQRCodeLabel, lastQRCodeContainer)
 		}

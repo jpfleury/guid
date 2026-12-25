@@ -710,12 +710,20 @@ Help("", "") <<
 
 // --add-qr-code
 Help(R"HEREDOC(--add-qr-code="[addLabel=QR code label@][errCorrLevel=low|medium|quartile|high@]
-       [size=Size@]QR Code text")HEREDOC",
+       [monitorCol=Number@][monitorColSep=Separator@][monitorFilePath=Path to file@]
+       [monitorLine=Number@][size=Size@]QR Code text")HEREDOC",
      QObject::tr(R"HEREDOC(Add a QR code in forms dialog.
 Note that this widget is not a user input field, so it doesn't appear in the console
 (no even as empty value) when user input is printed.
 The error correction level can be set with the variable "errCorrLevel=Level" (default is
-"high").)HEREDOC")) <<
+"high").
+To use the file content instead of the text specified, add the variable
+"monitorFilePath=Path to file". The QR code will be updated when the file changes. It's
+possible to use only a specific line with the variable "monitorLine=Number", and only a
+specific column with the variables "monitorCol=Number" and "monitorColSep=Separator".
+Example:
+guid --forms \
+ --add-qr-code="monitorFilePath=/path/to/file@monitorLine=1@monitorCol=2@monitorColSep=;@")HEREDOC")) <<
 Help("--align=left|center|right",
      QObject::tr("Set QR code alignment")) <<
 Help("--hide",
