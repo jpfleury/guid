@@ -4291,7 +4291,8 @@ char Guid::showForms(const QStringList& args) {
 		}
 
 		/******************************
-         * entry || text || hrule || password || spin-box || double-spin-box || combo || list || text-browser || text-info
+         * entry || file-sel || qr-code || text || hrule || password || spin-box || double-spin-box || combo ||
+         * list || text-browser || text-info
          ******************************/
 
 		// --field-width
@@ -4299,6 +4300,10 @@ char Guid::showForms(const QStringList& args) {
 			next_arg = NEXT_ARG;
 			if (lastWidgetId == "entry") {
 				lastEntry->setMaximumWidth(next_arg.toInt());
+			} else if (lastWidgetId == "file-sel") {
+				lastFileSelContainer->setMaximumWidth(next_arg.toInt());
+			} else if (lastWidgetId == "qr-code") {
+				lastQRCodeContainer->setFixedWidth(next_arg.toInt());
 			} else if (lastWidgetId == "text") {
 				lastText->setMaximumWidth(next_arg.toInt());
 				lastText->setWordWrap(true);

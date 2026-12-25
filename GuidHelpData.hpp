@@ -551,6 +551,8 @@ Help("--multiple",
 Help("--file-separator=SEPARATOR",
      QObject::tr(R"HEREDOC(Set output separator character if there are multiple files selected
 (default is "~"))HEREDOC")) <<
+Help("--field-width=WIDTH",
+     QObject::tr("Set the field width")) <<
 Help("--hide",
      QObject::tr(R"HEREDOC(Hide the widget but retain its size in the dialog.
 Useful mainly for positioning other widgets. Note that a hidden widget is not a user input field,
@@ -755,6 +757,8 @@ guid --forms \
  --add-qr-code="monitorFilePath=/path/to/file@monitorLine=1@monitorCol=2@monitorColSep=;@")HEREDOC")) <<
 Help("--align=left|center|right",
      QObject::tr("Set QR code alignment")) <<
+Help("--field-width=WIDTH",
+     QObject::tr("Set the width of the area containing the QR code")) <<
 Help("--hide",
      QObject::tr(R"HEREDOC(Hide the widget but retain its size in the dialog.
 Useful mainly for positioning other widgets.)HEREDOC")) <<
