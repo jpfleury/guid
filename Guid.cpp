@@ -28,6 +28,7 @@
 #include <QClipboard>
 #include <QColorDialog>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusInterface>
@@ -2563,6 +2564,11 @@ char Guid::showEntry(const QStringList& args) {
 	}
 	SHOW_DIALOG
 
+	// The combo box is only created when the dialog is shown. See also "--editable" in forms.
+	QComboBox* combo = dlg->findChild<QComboBox*>();
+	if (combo && combo->completer())
+		combo->completer()->setCaseSensitivity(Qt::CaseSensitive);
+
 	return 0;
 }
 
@@ -4112,9 +4118,12 @@ char Guid::showForms(const QStringList& args) {
 		else if (args.at(i) == "--editable") {
 			if (lastWidgetId == "list")
 				lastListFlags |= Qt::ItemIsEditable;
-			else if (lastWidgetId == "combo")
+			else if (lastWidgetId == "combo") {
 				lastCombo->setEditable(true);
-			else if (lastWidgetId == "text-info")
+				// The default completer is case insensitive, so Qt replaces the text typed with
+				// the item differing only by case (for example, "Title" becomes "title").
+				lastCombo->completer()->setCaseSensitivity(Qt::CaseSensitive);
+			} else if (lastWidgetId == "text-info")
 				lastTextInfo->setProperty("guid_text_read_only", false);
 			else
 				WARN_UNKNOWN_ARG("--add-list");
