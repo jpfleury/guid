@@ -196,6 +196,8 @@
 			ws.command = getWidgetSettingQString(setting);            \
 		else if (setting.startsWith("commandToFooter="))              \
 			ws.commandToFooter = getWidgetSettingBool(setting);       \
+		else if (setting.startsWith("copyColumn="))                   \
+			ws.copyColumn = getWidgetSettingInt(setting);             \
 		else if (setting.startsWith("defaultIndex="))                 \
 			ws.defaultIndex = getWidgetSettingInt(setting);           \
 		else if (setting.startsWith("defMarkerVal1="))                \
@@ -274,6 +276,8 @@
 			ws.size = getWidgetSettingInt(setting);                   \
 		else if (setting.startsWith("stop="))                         \
 			ws.stop = getWidgetSettingBool(setting);                  \
+		else if (setting.startsWith("stretchColumn="))                \
+			ws.stretchColumn = getWidgetSettingInt(setting);          \
 		else if (setting.startsWith("valuesToFooter="))               \
 			ws.valuesToFooter = getWidgetSettingBool(setting);        \
 		else if (setting.startsWith("verboseTabBar="))                \
@@ -669,6 +673,14 @@ static void buildFormsList(QTreeWidget** tree, GList& list, QStringList& columns
 
 		if (!selectionType.isEmpty())
 			item->setText(0, QString());
+	}
+
+	int stretchColumn = tw->property("guid_list_stretch_column").toInt();
+	if (stretchColumn == -1) {
+		tw->header()->setStretchLastSection(false);
+	} else if (stretchColumn > 0 && stretchColumn <= columns.count()) {
+		tw->header()->setStretchLastSection(false);
+		tw->header()->setSectionResizeMode(stretchColumn - 1, QHeaderView::Stretch);
 	}
 
 	for (int i = 0; i < columns.count(); ++i)
@@ -1724,6 +1736,8 @@ void Guid::listMenu(const QPoint& pos) {
 	if (!twi)
 		return;
 
+	int copyColumn = tw->property("guid_list_copy_column").toInt();
+
 	QMenu* menu = new QMenu();
 
 	QAction* actionCopy = new QAction(tr("Copy"), menu);
@@ -1731,10 +1745,14 @@ void Guid::listMenu(const QPoint& pos) {
 	actionCopy->setIcon(actionIcon);
 	connect(actionCopy, &QAction::triggered, [=]() {
 		QString newClipContent = "";
-		for (int i = 0; i < twi->columnCount(); ++i) {
-			if (!newClipContent.isEmpty())
-				newClipContent += ",";
-			newClipContent += twi->text(i);
+		if (copyColumn > 0 && copyColumn <= twi->columnCount()) {
+			newClipContent = twi->text(copyColumn - 1);
+		} else {
+			for (int i = 0; i < twi->columnCount(); ++i) {
+				if (!newClipContent.isEmpty())
+					newClipContent += ",";
+				newClipContent += twi->text(i);
+			}
 		}
 
 		if (!newClipContent.isEmpty()) {
@@ -3708,6 +3726,8 @@ char Guid::showForms(const QStringList& args) {
 			lastList->setProperty("guid_list_print_column", "1");
 			lastList->setProperty("guid_list_read_only_column", -1);
 			lastList->setProperty("guid_list_sortable", false);
+			lastList->setProperty("guid_list_copy_column", ws.copyColumn);
+			lastList->setProperty("guid_list_stretch_column", ws.stretchColumn);
 			lastList->setProperty("guid_list_exclude_from_output", false);
 			lastList->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
 			lastList->header()->setStretchLastSection(true);

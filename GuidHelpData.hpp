@@ -522,8 +522,8 @@ so it doesn't appear in the console (no even as empty value) when user input is 
 Help("", "") <<
 
 // --add-list
-Help(R"HEREDOC(--add-list="[addNewRowButton=true@][excludeFromOutput=true@]
-    [hideLabel=true@]List label")HEREDOC",
+Help(R"HEREDOC(--add-list="[addNewRowButton=true@][copyColumn=Column number@]
+    [excludeFromOutput=true@][hideLabel=true@][stretchColumn=Column number@]List label")HEREDOC",
      QObject::tr(R"HEREDOC(Add a list in forms dialog.
 To include a button allowing to add new rows when clicked, add the variable
 "addNewRowButton=true". Example:
@@ -534,6 +534,11 @@ guid --forms \
 To exclude the list from the output printed to the console, add the variable
 "excludeFromOutput=true". It's useful when using lists for displaying data instead of
 asking users to make a selection.
+To copy only a specific column (instead of the whole row) with the contextual menu
+displayed on right-click, add the variable "copyColumn=Column number".
+By default, the last column is stretched to take up all the available space. To stretch
+another column, add the variable "stretchColumn=Column number". To disable stretching,
+set "stretchColumn=-1".
 To hide the list label, add the variable "hideLabel=true". Example:
 guid --forms \
  --add-list="addNewRowButton=true@hideLabel=true@Label hidden" \

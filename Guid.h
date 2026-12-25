@@ -52,6 +52,7 @@ struct WidgetSettings {
 	QString color = "";
 	QString command = "";
 	bool commandToFooter = false;
+	int copyColumn = 0;
 	int defaultIndex = 0;
 	QString defMarkerVal1 = "";
 	QString defMarkerVal2 = "";
@@ -91,6 +92,7 @@ struct WidgetSettings {
 	QString sep = "";
 	int size = 0;
 	bool stop = false;
+	int stretchColumn = 0;
 	bool valuesToFooter = false;
 	bool verboseTabBar = false;
 };
