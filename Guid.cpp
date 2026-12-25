@@ -3946,8 +3946,8 @@ char Guid::showForms(const QStringList& args) {
          * tab
          ******************************/
 
-		// --tab-visible
-		else if (args.at(i) == "--tab-visible") {
+		// --tab-visible || --tab-selected
+		else if (args.at(i) == "--tab-visible" || args.at(i) == "--tab-selected") {
 			if (!lastTabName.isEmpty()) {
 				lastTabBar->setCurrentIndex(lastTabIndex);
 			} else {
