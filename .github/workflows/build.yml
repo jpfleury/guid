@@ -41,15 +41,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Cache APT packages
-        uses: actions/cache@v4
-        with:
-          path: /var/cache/apt/archives
-          key: ${{ runner.os }}-apt-v1
 
       - name: Install build deps
         run: |
@@ -96,7 +90,7 @@ jobs:
           zip -9 guid-linux-x86_64.zip guid guid-help.txt
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-x86_64
           path: guid-linux-x86_64.zip
@@ -114,7 +108,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -122,10 +116,6 @@ jobs:
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.4'
-
-      - name: Install build deps
-        run: |
-          brew install coreutils binutils gnu-sed
 
       - name: Download static Qt
         run: |
@@ -158,7 +148,7 @@ jobs:
           zip -9 -j guid-macos-x86_64.zip guid.app/Contents/MacOS/guid guid-help.txt
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-x86_64
           path: guid-macos-x86_64.zip
@@ -180,7 +170,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -190,6 +180,8 @@ jobs:
           msystem: MINGW64
           release: false
           update: true
+          # The static Qt bundle is built for MINGW64
+          suppress-deprecation-warnings: msystem-mingw64
           install: >-
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-make
@@ -237,7 +229,7 @@ jobs:
           7z a guid-windows-x86_64.zip .\release\guid.exe guid-help.txt -mx9
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-x86_64
           path: guid-windows-x86_64.zip
@@ -254,10 +246,10 @@ jobs:
 
     steps:
       - name: Checkout (docs / changelog access)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download packaged artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           merge-multiple: true
 
