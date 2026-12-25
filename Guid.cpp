@@ -2135,8 +2135,12 @@ void Guid::readStdIn() {
 			}
 		}
 
-		if (dlg->maximum() == 0)
-			return; // we just need the label support
+		if (dlg->maximum() == 0) {
+			// we just need the label support
+			if (notifier)
+				notifier->setEnabled(true);
+			return;
+		}
 
 		if (dlg->value() == 100) {
 			finishProgress();
