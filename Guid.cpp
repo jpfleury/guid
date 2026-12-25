@@ -3118,7 +3118,8 @@ char Guid::showForms(const QStringList& args) {
 	dlg->setWindowFlags(dlgFlags);
 
 	const int wPadding = (m_padding >= 0) ? m_padding : 12; // Form padding
-	const int wSpacing = (m_spacing >= 0) ? m_spacing : 12; // Form widget spacing
+	const int wSpacing = (m_spacing >= 0) ? m_spacing : 12; // Form widget vertical spacing
+	const int wMargin = 12; // Header, group and footer margins, and form widget horizontal spacing
 
 	bool noCancelButton = false;
 
@@ -3149,7 +3150,8 @@ char Guid::showForms(const QStringList& args) {
 
 	QFormLayout* tml = new QFormLayout();
 	tml->setContentsMargins(0, 0, 0, 0);
-	tml->setSpacing(wSpacing);
+	tml->setHorizontalSpacing(wMargin);
+	tml->setVerticalSpacing(wSpacing);
 
 	tll->addLayout(tml);
 
@@ -3161,8 +3163,9 @@ char Guid::showForms(const QStringList& args) {
 	header->setProperty("guid_header_container", true);
 
 	QFormLayout* headerLayout = new QFormLayout();
-	headerLayout->setContentsMargins(wPadding, wSpacing, wPadding, wSpacing);
-	headerLayout->setSpacing(wSpacing);
+	headerLayout->setContentsMargins(wPadding, wMargin, wPadding, wMargin);
+	headerLayout->setHorizontalSpacing(wMargin);
+	headerLayout->setVerticalSpacing(wSpacing);
 
 	header->setLayout(headerLayout);
 
@@ -3175,7 +3178,8 @@ char Guid::showForms(const QStringList& args) {
 
 	QFormLayout* fl = new QFormLayout();
 	fl->setContentsMargins(wPadding, wPadding, wPadding, wPadding);
-	fl->setSpacing(wSpacing);
+	fl->setHorizontalSpacing(wMargin);
+	fl->setVerticalSpacing(wSpacing);
 
 	tll->addLayout(fl);
 
@@ -3183,7 +3187,8 @@ char Guid::showForms(const QStringList& args) {
 
 	QFormLayout* footerContainerLayout = new QFormLayout();
 	footerContainerLayout->setContentsMargins(wPadding, 0, wPadding, wPadding);
-	footerContainerLayout->setSpacing(wSpacing);
+	footerContainerLayout->setHorizontalSpacing(wMargin);
+	footerContainerLayout->setVerticalSpacing(wSpacing);
 
 	QGroupBox* footer = new QGroupBox(tr("Recent activity"));
 	footer->setObjectName("dialogFooter");
@@ -3195,8 +3200,9 @@ char Guid::showForms(const QStringList& args) {
 	QFileSystemWatcher* footerWatcher = new QFileSystemWatcher(dlg);
 
 	QFormLayout* footerLayout = new QFormLayout();
-	footerLayout->setContentsMargins(wSpacing, wSpacing, wSpacing, wSpacing);
-	footerLayout->setSpacing(wSpacing);
+	footerLayout->setContentsMargins(wMargin, wMargin, wMargin, wMargin);
+	footerLayout->setHorizontalSpacing(wMargin);
+	footerLayout->setVerticalSpacing(wSpacing);
 	footer->setLayout(footerLayout);
 
 	footerContainerLayout->addRow(footer);
@@ -3464,7 +3470,9 @@ char Guid::showForms(const QStringList& args) {
 				}
 
 				lastGroupLayout = new QFormLayout();
-				lastGroupLayout->setContentsMargins(wSpacing, wSpacing, wSpacing, wSpacing);
+				lastGroupLayout->setContentsMargins(wMargin, wMargin, wMargin, wMargin);
+				if (m_spacing >= 0)
+					lastGroupLayout->setVerticalSpacing(m_spacing);
 				lastGroup->setLayout(lastGroupLayout);
 			}
 
@@ -3496,6 +3504,8 @@ char Guid::showForms(const QStringList& args) {
 					lastTabName = QString("Tab %1").arg(lastTabIndex);
 				lastTab = new QWidget();
 				lastTabLayout = new QFormLayout();
+				if (m_spacing >= 0)
+					lastTabLayout->setVerticalSpacing(m_spacing);
 
 				lastTab->setLayout(lastTabLayout);
 				lastTab->setProperty("guid_tab_disable_buttons", ws.disableButtons);
@@ -5382,7 +5392,7 @@ char Guid::showForms(const QStringList& args) {
 
 		QHBoxLayout* btnsLayout = new QHBoxLayout();
 		btnsLayout->setContentsMargins(wPadding, 0, wPadding, wPadding);
-		btnsLayout->setSpacing(wSpacing);
+		btnsLayout->setSpacing(wMargin);
 		btnsLayout->addWidget(loadingIndicator);
 		btnsLayout->addWidget(loadingIndicatorText);
 		btnsLayout->addStretch();

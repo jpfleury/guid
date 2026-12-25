@@ -73,7 +73,7 @@ Below is the complete output of the `guid --help-all` command.
 --padding=PADDING
 	Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)
 --spacing=SPACING
-	Set the spacing between dialog widgets (same dialogs as "--padding")
+	Set the vertical spacing between dialog widgets (same dialogs as "--padding")
 --font-family=FAMILY
 	Set the dialog font family (in forms, it must be specified before widgets)
 --font-size=SIZE

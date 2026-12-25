@@ -89,7 +89,7 @@ Help("--height=HEIGHT",
 Help("--padding=PADDING",
      QObject::tr("Set the dialog padding (calendar, forms, list, password, scale and text-info dialogs only)")) <<
 Help("--spacing=SPACING",
-     QObject::tr("Set the spacing between dialog widgets (same dialogs as \"--padding\")")) <<
+     QObject::tr("Set the vertical spacing between dialog widgets (same dialogs as \"--padding\")")) <<
 Help("--font-family=FAMILY",
      QObject::tr("Set the dialog font family (in forms, it must be specified before widgets)")) <<
 Help("--font-size=SIZE",
