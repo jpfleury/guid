@@ -3737,7 +3737,10 @@ char Guid::showForms(const QStringList& args) {
 			lastListLayout->setContentsMargins(0, 0, 0, 0);
 
 			if (ws.addNewRowButton) {
-				lastListButton = new QPushButton(tr("Add row"), lastList);
+				QString lastListButtonText = tr("Add row");
+				if (!ws.buttonText.isEmpty())
+					lastListButtonText = ws.buttonText;
+				lastListButton = new QPushButton(lastListButtonText, lastList);
 				connect(lastListButton, SIGNAL(clicked()), this, SLOT(addListRow()), Qt::UniqueConnection);
 
 				lastListLayout->addRow(lastListButton);

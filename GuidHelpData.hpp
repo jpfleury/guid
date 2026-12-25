@@ -522,11 +522,11 @@ so it doesn't appear in the console (no even as empty value) when user input is 
 Help("", "") <<
 
 // --add-list
-Help(R"HEREDOC(--add-list="[addNewRowButton=true@][copyColumn=Column number@]
+Help(R"HEREDOC(--add-list="[addNewRowButton=true@][buttonText=Text@][copyColumn=Column number@]
     [excludeFromOutput=true@][hideLabel=true@][stretchColumn=Column number@]List label")HEREDOC",
      QObject::tr(R"HEREDOC(Add a list in forms dialog.
 To include a button allowing to add new rows when clicked, add the variable
-"addNewRowButton=true". Example:
+"addNewRowButton=true". Its text can be set with the variable "buttonText=Text". Example:
 guid --forms \
  --add-list="addNewRowButton=true@My list" \
     --column-values="C1|C2" --show-header \
