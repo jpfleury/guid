@@ -370,8 +370,8 @@ guid --forms \
 Help("", "") <<
 
 // --tab
-Help(R"HEREDOC(--tab="[addLabel=Tab bar label@][disableButtons=true@][selected=true@]
-   [stop=true@][tabsToLeft=true@][tabsToLeftVMargin=Margin@]
+Help(R"HEREDOC(--tab="[addLabel=Tab bar label@][disableOkButton=true@][okButtonName=Name@]
+   [selected=true@][stop=true@][tabsToLeft=true@][tabsToLeftVMargin=Margin@]
    [verboseTabBar=true@]Tab name")HEREDOC",
      QObject::tr(R"HEREDOC(Create a tab bar.
 After adding "--tab=NAME", next fields will be added to the tab NAME unless another
@@ -387,14 +387,15 @@ guid --forms \
      --add-spin-box="Spin box in the tab 2" --min-value=10 --value=50 \
  --tab="stop=true" \
  --add-scale="Field outside the tab bar" --step=5
-To disable dialog buttons when the tab is displayed, add the variable
-"disableButtons=true". Example:
+To disable the OK button when the tab is displayed, add the variable
+"disableOkButton=true". To change the name of the OK button when the tab is displayed,
+add the variable "okButtonName=Name". Example:
 guid --forms \
  --text="Form with a tab bar" \
  --tab="Tab 1" \
      --add-entry="Text field in the tab 1" \
      --add-entry="Another text field in the tab 1" \
- --tab="disableButtons=true@Tab 2" \
+ --tab="okButtonName=Apply@Tab 2" \
      --add-spin-box="Spin box in the tab 2" --min-value=10 --value=50 \
  --tab="stop=true" \
  --add-scale="Field outside the tab bar" --step=5

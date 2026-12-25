@@ -89,6 +89,7 @@ struct WidgetSettings {
 	QString monitorVarName7 = "";
 	QString monitorVarName8 = "";
 	QString monitorVarName9 = "";
+	QString okButtonName = "";
 	bool selected = false;
 	QString sep = "";
 	int size = 0;
@@ -138,6 +139,7 @@ private:
 	bool readGeneral(QStringList& args);
 	void setSysTrayAction(QString actionId, bool valueToSet);
 	void updateFooterContent(QGroupBox* footer, QString newEntry);
+	void updateOkButton(QDialog* dlg, QWidget* tab);
 	void updateFooterContentFromFile(QGroupBox* footer, QString filePath, bool waitIfEmpty = false);
 
 	// Show dialogs

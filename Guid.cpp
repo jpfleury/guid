@@ -221,6 +221,8 @@
 			ws.defMarkerVal9 = getWidgetSettingQString(setting);      \
 		else if (setting.startsWith("disableButtons="))               \
 			ws.disableButtons = getWidgetSettingBool(setting);        \
+		else if (setting.startsWith("disableOkButton="))              \
+			ws.disableButtons = getWidgetSettingBool(setting);        \
 		else if (setting.startsWith("excludeFromOutput="))            \
 			ws.excludeFromOutput = getWidgetSettingBool(setting);     \
 		else if (setting.startsWith("foregroundColor="))              \
@@ -271,6 +273,8 @@
 			ws.monitorVarName8 = getWidgetSettingQString(setting);    \
 		else if (setting.startsWith("monitorVarName9="))              \
 			ws.monitorVarName9 = getWidgetSettingQString(setting);    \
+		else if (setting.startsWith("okButtonName="))                 \
+			ws.okButtonName = getWidgetSettingQString(setting);       \
 		else if (setting.startsWith("selected="))                     \
 			ws.selected = getWidgetSettingBool(setting);              \
 		else if (setting.startsWith("sep="))                          \
@@ -1343,7 +1347,9 @@ Guid::Guid(int& argc, char** argv)
 			m_dialog->setWindowIcon(QIcon(m_icon));
 		QDialogButtonBox* box = m_dialog->findChild<QDialogButtonBox*>();
 		if (box && !m_ok.isNull()) {
-			if (QPushButton* btn = box->button(QDialogButtonBox::Ok))
+			QPushButton* btn = box->button(QDialogButtonBox::Ok);
+			// The name may already be set by the selected tab in forms.
+			if (btn && btn->property("guid_ok_button_default_name").isNull())
 				btn->setText(m_ok);
 		}
 		if (box && !m_cancel.isNull()) {
@@ -1441,18 +1447,9 @@ void Guid::addListRow() {
 }
 
 void Guid::afterTabBarClick(int i) {
-	QDialog* dlg = static_cast<QDialog*>(m_dialog);
-	if (dlg) {
-		QPushButton* buttons = dlg->findChild<QPushButton*>();
-		if (buttons) {
-			bool disableButtons = false;
-			QTabWidget* tabBar = static_cast<QTabWidget*>(sender());
-			if (tabBar) {
-				disableButtons = tabBar->widget(i)->property("guid_tab_disable_buttons").toBool();
-			}
-			buttons->setEnabled(!disableButtons);
-		}
-	}
+	QTabWidget* tabBar = static_cast<QTabWidget*>(sender());
+	if (m_dialog && tabBar && tabBar->widget(i))
+		updateOkButton(m_dialog, tabBar->widget(i));
 }
 
 void Guid::afterCloseButtonClick() {
@@ -2470,6 +2467,23 @@ void Guid::setSysTrayAction(QString actionId, bool valueToSet) {
 	}
 }
 
+void Guid::updateOkButton(QDialog* dlg, QWidget* tab) {
+	QDialogButtonBox* btns = dlg->findChild<QDialogButtonBox*>();
+	QPushButton* okButton = btns ? btns->button(QDialogButtonBox::Ok) : NULL;
+	if (!okButton)
+		return;
+
+	QString defaultName = okButton->property("guid_ok_button_default_name").toString();
+	if (defaultName.isEmpty()) {
+		defaultName = m_ok.isNull() ? okButton->text() : m_ok;
+		okButton->setProperty("guid_ok_button_default_name", defaultName);
+	}
+
+	QString tabButtonName = tab->property("guid_tab_ok_button_name").toString();
+	okButton->setText(tabButtonName.isEmpty() ? defaultName : tabButtonName);
+	okButton->setEnabled(!tab->property("guid_tab_disable_buttons").toBool());
+}
+
 void Guid::updateFooterContent(QGroupBox* footer, QString newEntry) {
 	if (!footer || !(m_okCommandToFooter || m_okValuesToFooter))
 		return;
@@ -3112,6 +3126,7 @@ char Guid::showForms(const QStringList& args) {
 
 				lastTab->setLayout(lastTabLayout);
 				lastTab->setProperty("guid_tab_disable_buttons", ws.disableButtons);
+				lastTab->setProperty("guid_tab_ok_button_name", ws.okButtonName);
 
 				if (ws.tabsToLeft && lastTabBar->tabPosition() != QTabWidget::West) {
 					lastTabBar->setTabPosition(QTabWidget::West);
@@ -4899,6 +4914,11 @@ char Guid::showForms(const QStringList& args) {
 
 	FINISH_DIALOG(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	btns->setContentsMargins(wPadding, 0, wPadding, wPadding);
+
+	foreach (QTabWidget* tabBar, dlg->findChildren<QTabWidget*>()) {
+		if (tabBar->currentWidget())
+			updateOkButton(dlg, tabBar->currentWidget());
+	}
 
 	if (noCancelButton)
 		btns->button(QDialogButtonBox::Cancel)->hide();
