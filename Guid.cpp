@@ -159,6 +159,8 @@
 	dlg->show();                                                    \
 	if (m_noTaskbar)                                                \
 		dlg->activateWindow();                                      \
+	if (m_noFocus)                                                  \
+		dlg->setFocus();                                            \
 	if (!m_notifyFile.isEmpty())                                    \
 		notifyWhenReady();
 
@@ -1266,6 +1268,7 @@ Guid::Guid(int& argc, char** argv)
     , m_closeToSysTray(false)
     , m_dialog(NULL)
     , m_modal(false)
+    , m_noFocus(false)
     , m_noTaskbar(false)
     , m_notificationId(0)
     , m_okCommand("")
@@ -2547,6 +2550,8 @@ bool Guid::readGeneral(QStringList& args) {
 			m_modal = true;
 		} else if (args.at(i) == "--always-on-top") {
 			m_alwaysOnTop = true;
+		} else if (args.at(i) == "--no-focus") {
+			m_noFocus = true;
 		} else if (args.at(i) == "--no-taskbar") {
 			m_noTaskbar = true;
 		} else if (args.at(i) == "--notify-when-ready") {

@@ -100,6 +100,8 @@ Help("--timeout=TIMEOUT",
      QObject::tr("Set dialog timeout in seconds")) <<
 Help("--always-on-top",
      QObject::tr("Force the dialog to be always on top of other windows")) <<
+Help("--no-focus",
+     QObject::tr("Don't put the focus on the first field of the dialog")) <<
 Help("--no-taskbar",
      QObject::tr("Don't display the dialog in the taskbar")) <<
 Help("--notify-when-ready=\"Path to file\"",
