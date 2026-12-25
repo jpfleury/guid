@@ -85,6 +85,8 @@
 #include <cfloat>
 
 #ifdef Q_OS_UNIX
+#include <cerrno>
+#include <poll.h>
 #include <signal.h>
 #include <unistd.h>
 #endif
@@ -1111,6 +1113,43 @@ static bool pathTester(QString filePath) {
 	return fileExists;
 }
 
+static QByteArray readStdInLines(bool waitForEnd, bool& isEnd) {
+#ifdef Q_OS_UNIX
+	// The functions of "QFile" either block until the end of the file or keep in a buffer lines for
+	// which the socket notifier won't be activated, so data is read directly. Only complete lines
+	// are returned, except at the end of the file.
+	static QByteArray data;
+	static char buffer[65536];
+	const int maxSize = 1024 * 1024; // Don't freeze the dialog if data is received continuously.
+	int size = 0;
+	isEnd = false;
+
+	while (size < maxSize) {
+		pollfd fd = { gs_stdin->handle(), POLLIN, 0 };
+		if (::poll(&fd, 1, 0) <= 0)
+			break;
+
+		const ssize_t readSize = ::read(gs_stdin->handle(), buffer, sizeof(buffer));
+		if (readSize <= 0) {
+			isEnd = readSize == 0 || (errno != EAGAIN && errno != EINTR);
+			break;
+		}
+
+		data.append(buffer, readSize);
+		size += readSize;
+	}
+
+	const int linesSize = isEnd ? data.size() : (waitForEnd ? 0 : data.lastIndexOf('\n') + 1);
+	const QByteArray lines = data.left(linesSize);
+	data.remove(0, linesSize);
+	return lines;
+#else
+	const QByteArray lines = waitForEnd ? gs_stdin->readAll() : gs_stdin->readLine();
+	isEnd = lines.isEmpty();
+	return lines;
+#endif
+}
+
 static void setGroup(QGroupBox*& group, QFormLayout*& layout, QLabel* groupLabel, QString& lastGroupName) {
 	if (groupLabel)
 		layout->addRow(groupLabel, group);
@@ -2046,14 +2085,19 @@ void Guid::quitDialog() {
 
 void Guid::readStdIn() {
 	QOUT_ERR
-	if (!gs_stdin->isOpen())
-		return;
 	QSocketNotifier* notifier = qobject_cast<QSocketNotifier*>(sender());
-	if (notifier)
+	QByteArray ba;
+	bool isEnd = false;
+	if (notifier) {
+		if (!gs_stdin->isOpen())
+			return;
 		notifier->setEnabled(false);
 
-	QByteArray ba = m_type == TextInfo ? gs_stdin->readAll() : gs_stdin->readLine();
-	if (ba.isEmpty() && notifier) {
+		// HTML code can't be displayed correctly if it's incomplete.
+		QTextEdit* te = m_type == TextInfo ? m_dialog->findChild<QTextEdit*>() : NULL;
+		ba = readStdInLines(te && te->property("guid_html").toBool(), isEnd);
+	}
+	if (ba.isEmpty() && isEnd) {
 		gs_stdin->close();
 		//gs_stdin->deleteLater(); // hello segfault...
 		//gs_stdin = NULL;
