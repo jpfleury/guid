@@ -631,6 +631,26 @@ protected:
 // End of "class FormScrollArea"
 
 /******************************************************************************
+ * class FormTextField
+ ******************************************************************************/
+
+// QTextEdit or QTextBrowser whose preferred height is the one set with "--field-height". By default,
+// Qt prefers the same height for all of them, no matter their maximum height.
+template <class T>
+class FormTextField : public T {
+public:
+	QSize sizeHint() const override {
+		QSize size = T::sizeHint();
+		int height = this->property("guid_text_height").toInt();
+		if (height >= 0)
+			size.setHeight(height);
+		return size;
+	}
+};
+
+// End of "class FormTextField"
+
+/******************************************************************************
  * class LeftTabBarStyle
  ******************************************************************************/
 
@@ -1437,6 +1457,7 @@ static void setTextInfo(QTextEdit* textInfo, bool waitIfEmpty = false) {
 
 	if (heightToSet >= 0 && (heightToSet < currentHeight || !isReadOnly || format == "html" || isUrl))
 		textInfo->setMaximumHeight(heightToSet);
+	textInfo->updateGeometry();
 }
 
 // End of "static functions"
@@ -4246,7 +4267,7 @@ char Guid::showForms(const QStringList& args) {
 			next_arg = NEXT_ARG;
 			SET_WIDGET_SETTINGS(next_arg)
 
-			lastTextInfo = new QTextEdit();
+			lastTextInfo = new FormTextField<QTextEdit>();
 			lastWidget = lastTextInfo;
 			lastTextInfoLabel = new QLabel(next_arg);
 
@@ -4271,7 +4292,7 @@ char Guid::showForms(const QStringList& args) {
 			next_arg = NEXT_ARG;
 			SET_WIDGET_SETTINGS(next_arg)
 
-			lastTextBrowser = new QTextBrowser();
+			lastTextBrowser = new FormTextField<QTextBrowser>();
 			lastWidget = lastTextBrowser;
 			lastTextBrowserLabel = new QLabel(next_arg);
 
